@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36290522/README.md)
 # ZOC
 
 ZOC — приложение для Windows, которое объединяет управление интернет-доступом
@@ -72,7 +71,7 @@ dotnet publish src/Zoc.App/Zoc.App.csproj -c Release -r win-x64 --self-contained
 
 ## Благодарности
 
-- [zapret](https://github.com/bol-van/zapret) — обход блокировок.
+- [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) — обход блокировок.
 - [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) — Telegram WebSocket-прокси (MIT).
 - Cloudflare WARP.
 - YouTube — воспроизведение видео через официальный embed.
