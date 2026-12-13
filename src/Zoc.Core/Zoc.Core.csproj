@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Zoc.Core</RootNamespace>
+    <AssemblyName>Zoc.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 180k domains: stored gzip-compressed to keep ZOC.exe small. -->
+    <EmbeddedResource Include="Assets\list-general-author.txt.gz" />
+    <!-- Официальный подписанный установщик Cloudflare WARP (x64).
+         По умолчанию не встраивается (~69 МБ): WARP скачивается с сайта
+         Cloudflare при установке. Для офлайн-сборки: -p:EmbedWarp=true. -->
+    <EmbeddedResource Include="..\..\optional\Cloudflare_WARP_Release-x64.msi" Condition="'$(EmbedWarp)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.23" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+  </ItemGroup>
+
+</Project>

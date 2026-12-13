@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zoc.App/Zoc.App.csproj" />
+    <Project Path="src/Zoc.Core/Zoc.Core.csproj" />
+    <Project Path="src/Zoc.TgService/Zoc.TgService.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,2630 @@
+﻿<UserControl x:Class="Zoc.App.Views.MusicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Zoc.App.Converters"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             FontFamily="{DynamicResource AppFont}"
+             PreviewMouseWheel="MusicView_PreviewMouseWheel">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
+        <conv:TrackArtistLinksConverter x:Key="TrackArtistLinks" />
+
+        <Style x:Key="LyricsBadge" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <DrawingBrush x:Key="PixelGridBrush"
+                      TileMode="Tile"
+                      Viewport="0,0,4,4"
+                      ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+                <GeometryDrawing Brush="#18FFFFFF">
+                    <GeometryDrawing.Geometry>
+                        <GeometryGroup>
+                            <RectangleGeometry Rect="0,0,4,1" />
+                            <RectangleGeometry Rect="0,0,1,4" />
+                        </GeometryGroup>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+
+        <Style x:Key="MusicTabButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize12}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource AccentDarkBrush}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ZocLogoMark" TargetType="ContentControl">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border Background="{DynamicResource AccentHoverBrush}"
+                                CornerRadius="{DynamicResource SmallRadius}">
+                            <Viewbox Margin="6">
+                                <TextBlock Text="Z"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource OnAccentBrush}" />
+                            </Viewbox>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ArtistLinkButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize11}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ClickableTrackItem" TargetType="ListBoxItem"
+               BasedOn="{StaticResource MusicTrackItem}">
+            <Setter Property="Cursor" Value="Hand" />
+            <EventSetter Event="MouseLeftButtonUp"
+                         Handler="TrackItem_MouseLeftButtonUp" />
+        </Style>
+
+        <Style x:Key="ClickableTrackList" TargetType="ListBox"
+               BasedOn="{StaticResource TrackList}">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ClickableTrackItem}" />
+            <EventSetter Event="PreviewKeyDown" Handler="TrackList_KeyDown" />
+        </Style>
+
+        <Style x:Key="ThumbOverlayButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PlaylistTileButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Margin="0,0,8,8"
+                                Padding="10"
+                                Background="{DynamicResource SoftBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource SmallRadius}">
+                            <ContentPresenter HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsImportedFromVk}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#244A90D9" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF4A90D9" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsImportedFromYandex}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#26F2C94C" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FFF2C94C" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Bd" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="18"
+                                                          ShadowDepth="3"
+                                                          Opacity="0.35"
+                                                          Color="#000000" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SuggestionButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize12_5}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource SmallRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource LineBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="ServiceSwitcherTemplate">            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Margin="2,0" Padding="2" CornerRadius="18" BorderThickness="1.5">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsVkService}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Button Width="32" Height="32" Padding="0"
+                            Style="{StaticResource LinkButton}"
+                            ToolTip="VK Музыка"
+                            Command="{Binding SelectServiceCommand}"
+                            CommandParameter="vk">
+                        <Image Source="/Assets/Services/vk.png" Width="22" Height="22" Stretch="Uniform" />
+                    </Button>
+                </Border>
+                <Border Margin="2,0" Padding="2" CornerRadius="18" BorderThickness="1.5">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsYandexService}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Button Width="32" Height="32" Padding="0"
+                            Style="{StaticResource LinkButton}"
+                            ToolTip="Яндекс Музыка"
+                            Command="{Binding SelectServiceCommand}"
+                            CommandParameter="yandex">
+                        <Image Source="/Assets/Services/yandex.png" Width="22" Height="22" Stretch="Uniform" />
+                    </Button>
+                </Border>
+                <Border Margin="2,0" Padding="2" CornerRadius="18" BorderThickness="1.5">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDownloadsService}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Button Width="32" Height="32" Padding="0"
+                            Style="{StaticResource LinkButton}"
+                            ToolTip="Скачанные треки"
+                            AutomationProperties.Name="Скачанные треки"
+                            Command="{Binding SelectServiceCommand}"
+                            CommandParameter="downloads">
+                        <TextBlock Text="&#xE896;"
+                                   FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize16}"
+                                   Foreground="{DynamicResource TextBrush}" />
+                    </Button>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TrackArtistsTemplate">
+            <ItemsControl ItemsSource="{Binding Converter={StaticResource TrackArtistLinks}}"
+                          HorizontalAlignment="Left">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="{Binding Name}"
+                                    Style="{StaticResource ArtistLinkButton}"
+                                    ToolTip="Перейти к исполнителю"
+                                    Command="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                            <TextBlock Text=", "
+                                       FontSize="{DynamicResource FontSize11}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       IsHitTestVisible="False"
+                                       Visibility="{Binding IsLast, Converter={StaticResource InverseBoolToVis}}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TrackActionsTemplate">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="True" />
+                                <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="Волна по треку"
+                        Command="{Binding DataContext.Player.TrackMixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="Скопировать ссылку"
+                        Command="{Binding DataContext.CopyTrackLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="Добавить в плейлист"
+                        Command="{Binding DataContext.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xE710;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource AccentBrush}" />
+                </Button>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="Открыть альбом"
+                        Command="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xE93C;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="Найти версию без цензуры"
+                        Command="{Binding DataContext.FindUncensoredCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xE8D7;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource AccentBrush}" />
+                </Button>
+                <Button Style="{StaticResource TrackActionButton}"
+                        ToolTip="В любимые / убрать"
+                        Command="{Binding DataContext.ToggleTrackFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                    <TextBlock Text="&#xEB51;" FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource AccentBrush}" />
+                </Button>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TrackRowTemplate">
+            <Grid Margin="4,3">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Width="38" Height="38">
+                    <Border CornerRadius="{DynamicResource SmallRadius}"
+                            Background="{DynamicResource SoftBrush}"
+                            BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1"
+                            ClipToBounds="True">
+                        <Border.Clip>
+                            <RectangleGeometry Rect="0,0,38,38" RadiusX="8" RadiusY="8" />
+                        </Border.Clip>
+                        <Grid>
+                            <ContentControl Style="{StaticResource ZocLogoMark}" />
+                            <controls:RemoteImage SourceUrl="{Binding ThumbUrl}"
+                                                  DecodePixelWidth="96"
+                                                  Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <Button x:Name="PlayOverlay"
+                            Width="38" Height="38"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Panel.ZIndex="1"
+                            Command="{Binding DataContext.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource ThumbOverlayButton}">
+                                <Setter Property="Opacity" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Border Background="#99000000"
+                                CornerRadius="{DynamicResource SmallRadius}">
+                            <TextBlock Text="&#xE768;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize15}"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Button>
+                </Grid>
+                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Height="16"
+                                MinWidth="16"
+                                Padding="0"
+                                Margin="0,0,6,0"
+                                Style="{StaticResource LyricsBadge}"
+                                Visibility="{Binding ShowLyricsBadge, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="E"
+                                       FontSize="{DynamicResource FontSize8_5}"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MutedBrush}" />
+                        </Border>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding DisplayTitle}"
+                                   FontSize="{DynamicResource FontSize12_5}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TrackArtistsTemplate}">
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Setter Property="Margin" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShowLyricsBadge}" Value="True">
+                                        <Setter Property="Margin" Value="22,0,0,0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
+                </StackPanel>
+                <Grid Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DurationText}"
+                               FontSize="{DynamicResource FontSize11}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Margin="0,0,4,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TrackActionsTemplate}" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
+
+    </UserControl.Resources>
+
+    <Grid x:Name="ServiceRoot">
+        <Grid.RenderTransform>
+            <TranslateTransform x:Name="ServiceShift" />
+        </Grid.RenderTransform>
+        <!-- ======================= Вход ======================= -->
+        <ScrollViewer Visibility="{Binding IsVkLoginVisible, Converter={StaticResource BoolToVis}}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <Border Style="{StaticResource Card}"
+                        MaxWidth="560"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,18,0,18">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="46" Height="46"
+                                        CornerRadius="{DynamicResource PanelRadius}"
+                                        Background="{DynamicResource AccentBrush}">
+                                    <TextBlock Text="&#xE8D6;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize22}"
+                                               Foreground="{DynamicResource OnAccentBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Музыка ВКонтакте"
+                                           FontSize="{DynamicResource FontSize17}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,0,0" />
+                            </StackPanel>
+                            <ContentControl HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Content="{Binding}"
+                                            ContentTemplate="{StaticResource ServiceSwitcherTemplate}" />
+                        </Grid>
+
+                        <TextBlock Text="Нажмите «Авторизация» — VK откроется в браузере. Войдите в аккаунт, скопируйте адрес страницы из адресной строки, вставьте его в поле ниже и нажмите «Авторизация» ещё раз."
+                                   FontSize="{DynamicResource FontSize12_5}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,18,0,0" />
+
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Content="Авторизация"
+                                    Style="{StaticResource AccentButton}"
+                                    Padding="22,9"
+                                    Command="{Binding OpenAuthCommand}" />
+                            <Button Content="Войти с данными прошлой сессии"
+                                    Style="{StaticResource GhostButton}"
+                                    Padding="16,9"
+                                    Margin="8,0,0,0"
+                                    Command="{Binding UseSavedVkSessionCommand}"
+                                    Visibility="{Binding HasSavedVkSession, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="Повторно использовать сохранённый вход без открытия браузера" />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding SavedVkSessionText}"
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0"
+                                   Visibility="{Binding HasSavedVkSession, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="После успешного входа ZOC запомнит сессию — вернуться можно будет кнопкой «Войти с данными прошлой сессии»."
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+
+                        <TextBlock Text="Ссылка должна начинаться с https://oauth.vk.com/blank.html и содержать access_token."
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,16,0,0" />
+                        <Grid Margin="0,6,0,0">
+                            <TextBox x:Name="AuthPasteBox"
+                                     Height="38"
+                                     Style="{StaticResource InputBox}"
+                                     Padding="10,4"
+                                     Text="{Binding AuthPaste, UpdateSourceTrigger=PropertyChanged}"
+                                     KeyDown="AuthPaste_KeyDown" />
+                            <TextBlock Text="Ссылка из адресной строки"
+                                       FontSize="{DynamicResource FontSize11_5}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Margin="12,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=AuthPasteBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+
+                        <TextBlock Text="После входа в браузере скопируйте адрес страницы, вставьте его в поле и нажмите Enter."
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
+
+                        <TextBlock Text="{Binding ErrorText}"
+                                   Foreground="{DynamicResource DangerBrush}"
+                                   FontSize="{DynamicResource FontSize11_5}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,12,0,0"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ======================= Библиотека ======================= -->
+        <Grid Visibility="{Binding IsMusicLibraryVisible, Converter={StaticResource BoolToVis}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Button x:Name="ReturnToTrackButton"
+                    Grid.Row="2"
+                    Panel.ZIndex="20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,18"
+                    Padding="14,8"
+                    Style="{StaticResource AccentButton}"
+                    Visibility="Collapsed"
+                    Click="ReturnToTrack_Click"
+                    ToolTip="Плавно вернуться к текущему треку">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74A;"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}"
+                               Margin="0,0,7,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="Вернуться к треку"
+                               FontSize="{DynamicResource FontSize11_5}"
+                               FontWeight="SemiBold" />
+                </StackPanel>
+            </Button>
+
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44"
+                            CornerRadius="22"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            ClipToBounds="True"
+                            Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}">
+                        <Border.Clip>
+                            <RectangleGeometry Rect="0,0,44,44" RadiusX="22" RadiusY="22" />
+                        </Border.Clip>
+                        <Grid>
+                            <TextBlock Text="{Binding UserInitial}"
+                                       FontSize="{DynamicResource FontSize18}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentDarkBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                            <controls:RemoteImage SourceUrl="{Binding UserPhoto}"
+                                   Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}">
+                        <TextBlock Text="{Binding UserDisplayName}"
+                                   FontSize="{DynamicResource FontSize15}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding LibraryServiceTitle}"
+                                   FontSize="{DynamicResource FontSize11}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center"
+                                Visibility="{Binding IsDownloadsService, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Скачанные треки"
+                                   FontSize="{DynamicResource FontSize15}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Локальный кэш VK и Яндекс Музыки"
+                                   FontSize="{DynamicResource FontSize11}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </StackPanel>
+                    <ContentControl Grid.Column="2"
+                                    Margin="8,0,12,0"
+                                    VerticalAlignment="Center"
+                                    Content="{Binding}"
+                                    ContentTemplate="{StaticResource ServiceSwitcherTemplate}" />
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PlayerIconButton}"
+                                Width="32" Height="32" Padding="0"
+                                Margin="0,0,8,0"
+                                ToolTip="Настройки воспроизведения"
+                                Command="{Binding OpenPlaybackSettingsCommand}">
+                            <TextBlock Text="&#xE713;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize15}"
+                                       Foreground="{DynamicResource MutedBrush}" />
+                        </Button>
+                        <Button Content="Обновить"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,7"
+                                Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}"
+                                Command="{Binding RefreshCommand}" />
+                        <Button Content="Выйти"
+                                Style="{StaticResource LinkButton}"
+                                Padding="10,6"
+                                Margin="8,0,0,0"
+                                Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}"
+                                Command="{Binding LogoutCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    Style="{StaticResource Card}"
+                    Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}"
+                    Margin="0,8,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ItemsControl Grid.Row="0" ItemsSource="{Binding Sections}"
+                                  Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource MusicTabButton}"
+                                        Margin="0,0,6,0"
+                                        Content="{Binding Label}"
+                                        Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"
+                                        Command="{Binding DataContext.SelectSectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Key}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,8,0,0">
+                        <Grid Width="250"
+                              Visibility="{Binding IsLibraryFilterVisible, Converter={StaticResource BoolToVis}}">
+                            <TextBox x:Name="LibraryFilterBox"
+                                     Height="30"
+                                     Style="{StaticResource InputBox}"
+                                     Padding="8,3,26,3"
+                                     Text="{Binding LibraryFilter, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{Binding LibraryFilterPlaceholder}"
+                                     PreviewKeyDown="LibraryFilter_PreviewKeyDown" />
+                            <TextBlock Text="{Binding LibraryFilterPlaceholder}"
+                                       FontSize="{DynamicResource FontSize11_5}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="{Binding IsLibraryFilterEmpty, Converter={StaticResource BoolToVis}}" />
+                            <Button Content="×"
+                                    Style="{StaticResource LinkButton}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Width="22"
+                                    Height="22"
+                                    Padding="0"
+                                    Margin="0,0,2,0"
+                                    FontSize="{DynamicResource FontSize14}"
+                                    FontWeight="Bold"
+                                    ToolTip="Очистить поиск"
+                                    Visibility="{Binding IsLibraryFilterEmpty, Converter={StaticResource InverseBoolToVis}}"
+                                    Click="LibraryFilterClear_Click" />
+                            <Popup PlacementTarget="{Binding ElementName=LibraryFilterBox}"
+                                   Placement="Bottom"
+                                   IsOpen="{Binding IsSearchSuggestionsOpen, Mode=TwoWay}"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True"
+                                   PopupAnimation="Fade">
+                                <Border Background="{DynamicResource CardBrush}"
+                                        BorderBrush="{DynamicResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource PanelRadius}"
+                                        Padding="4"
+                                        MinWidth="250"
+                                        MaxWidth="430"
+                                        Margin="0,4,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.35" Color="#000000" />
+                                    </Border.Effect>
+                                    <ScrollViewer MaxHeight="320"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsControl ItemsSource="{Binding SearchSuggestions}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource SuggestionButton}"
+                                                            ToolTip="{Binding}"
+                                                            Command="{Binding DataContext.UseSearchSuggestionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="{Binding}"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   TextWrapping="NoWrap"
+                                                                   VerticalAlignment="Center" />
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <Button Content="Перенести"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,6"
+                                Margin="6,0,0,0"
+                                Visibility="{Binding IsFavoritesVisible, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding TransferFavoritesCommand}"
+                                ToolTip="Перенести любимые треки в другой сервис" />
+                        <Button x:Name="WaveButton"
+                                Content="Волна"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,6"
+                                Margin="6,0,0,0"
+                                Visibility="{Binding IsYandexService, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding OpenWaveCommand}" />
+                        <Popup PlacementTarget="{Binding ElementName=WaveButton}"
+                               Placement="Bottom"
+                               HorizontalOffset="-170"
+                               VerticalOffset="6"
+                               AllowsTransparency="True"
+                               PopupAnimation="Fade"
+                               StaysOpen="False"
+                               IsOpen="{Binding IsWaveOpen, Mode=TwoWay}"
+                               DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <Border Width="292"
+                                    Padding="12"
+                                    Background="{DynamicResource CardBrush}"
+                                    BorderBrush="{DynamicResource LineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource PanelRadius}">
+                                <StackPanel>
+                                    <TextBlock Text="Волна"
+                                               FontSize="{DynamicResource FontSize14}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="На основе"
+                                               Style="{StaticResource Micro}"
+                                               FontWeight="Bold"
+                                               Margin="0,12,0,4" />
+                                    <Button Content="Любимые треки"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding StartYandexWaveCommand}"
+                                            CommandParameter="likes" />
+                                    <Button Content="Плейлист"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            Margin="0,4,0,0"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding ToggleWavePlaylistsCommand}" />
+                                    <ScrollViewer MaxHeight="150"
+                                                  VerticalScrollBarVisibility="Auto"
+                                                  Visibility="{Binding IsWavePlaylistOpen, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl ItemsSource="{Binding WavePlaylists}" Margin="8,4,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Content="{Binding Title}"
+                                                            Style="{StaticResource LinkButton}"
+                                                            Padding="6,4"
+                                                            HorizontalContentAlignment="Left"
+                                                            Command="{Binding DataContext.StartYandexPlaylistWaveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,10,0,8" />
+                                    <TextBlock Text="Настроение"
+                                               Style="{StaticResource Micro}"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,4" />
+                                    <Button Content="Под хорошее настроение"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding StartYandexWaveCommand}"
+                                            CommandParameter="mood:happy" />
+                                    <Button Content="Отдохнуть"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            Margin="0,4,0,0"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding StartYandexWaveCommand}"
+                                            CommandParameter="mood:calm" />
+                                    <Button Content="Открытия"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            Margin="0,4,0,0"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding StartYandexWaveCommand}"
+                                            CommandParameter="mood:discovery" />
+                                    <Button Content="Энергичные"
+                                            Style="{StaticResource GhostButton}"
+                                            Padding="10,6"
+                                            Margin="0,4,0,0"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding StartYandexWaveCommand}"
+                                            CommandParameter="mood:energetic" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                        <Button Style="{StaticResource GhostButton}"
+                                Padding="10,6"
+                                Margin="6,0,0,0"
+                                Visibility="{Binding IsVkService, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding StartMixCommand}"
+                                IsEnabled="{Binding IsLoginEnabled}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8D6;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="VK Микс"
+                                           FontSize="{DynamicResource FontSize11_5}"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Очередь"
+                                Style="{StaticResource GhostButton}"
+                                Padding="10,6"
+                                Margin="6,0,0,0"
+                                Visibility="{Binding IsDownloadsService, Converter={StaticResource InverseBoolToVis}}"
+                                Command="{Binding ShowQueueCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid x:Name="LibraryContent" Grid.Row="2" Margin="0,8,0,0">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="LibraryShift" Y="6" />
+                </Grid.RenderTransform>
+                <!-- Любимые треки -->
+                <Grid Visibility="{Binding IsFavoritesVisible, Converter={StaticResource BoolToVis}}">
+                    <ListBox ItemsSource="{Binding RowsView}"
+                             Style="{StaticResource ClickableTrackList}"
+                             Margin="0,0,0,6"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged"
+                             VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             ScrollViewer.CanContentScroll="True">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontSize="{DynamicResource FontSize13}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   Margin="0,10,0,6"
+                                                   Visibility="{Binding DataContext.IsFavoriteSearchActive, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,3">
+                                    <Grid.Triggers>
+                                        <EventTrigger RoutedEvent="MouseEnter">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="PlayOverlay"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="1"
+                                                                     Duration="0:0:0.12" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                        <EventTrigger RoutedEvent="MouseLeave">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="PlayOverlay"
+                                                                     Storyboard.TargetProperty="Opacity"
+                                                                     To="0"
+                                                                     Duration="0:0:0.12" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Grid.Triggers>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Track.IsCurrent}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="38" Height="38">
+                                        <Border CornerRadius="{DynamicResource SmallRadius}"
+                                                Background="{DynamicResource SoftBrush}"
+                                                BorderBrush="{DynamicResource LineBrush}"
+                                                BorderThickness="1"
+                                                ClipToBounds="True">
+                                            <Border.Clip>
+                                                <RectangleGeometry Rect="0,0,38,38" RadiusX="8" RadiusY="8" />
+                                            </Border.Clip>
+                                            <Grid>
+                                                <ContentControl Style="{StaticResource ZocLogoMark}" />
+                                                <controls:RemoteImage SourceUrl="{Binding Track.ThumbUrl}"
+                                                       DecodePixelWidth="96"
+                                                       Stretch="UniformToFill" />
+                                            </Grid>
+                                        </Border>
+                                        <Button x:Name="PlayOverlay"
+                                                Width="38" Height="38"
+                                                Padding="0"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Opacity="0"
+                                                Panel.ZIndex="1"
+                                                Style="{StaticResource ThumbOverlayButton}"
+                                                Command="{Binding DataContext.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding Track}">
+                                            <Border Background="#99000000"
+                                                    CornerRadius="{DynamicResource SmallRadius}">
+                                                <TextBlock Text="&#xE768;"
+                                                           FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize15}"
+                                                           Foreground="White"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                        </Button>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Height="16"
+                                                    MinWidth="16"
+                                                    Padding="0"
+                                                    Margin="0,0,6,0"
+                                                    Style="{StaticResource LyricsBadge}"
+                                                    Visibility="{Binding Track.ShowLyricsBadge, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="E"
+                                                           FontSize="{DynamicResource FontSize8_5}"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource MutedBrush}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding Track.DisplayTitle}"
+                                                       FontSize="{DynamicResource FontSize12_5}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding ArtistLinks}"
+                                                      HorizontalAlignment="Left">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="Margin" Value="0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Track.ShowLyricsBadge}" Value="True">
+                                                            <Setter Property="Margin" Value="22,0,0,0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Content="{Binding Name}"
+                                                                Style="{StaticResource ArtistLinkButton}"
+                                                                ToolTip="Открыть исполнителя"
+                                                                Command="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <TextBlock Text=", "
+                                                                   FontSize="{DynamicResource FontSize11}"
+                                                                   Foreground="{DynamicResource MutedBrush}"
+                                                                   IsHitTestVisible="False"
+                                                                   Visibility="{Binding IsLast, Converter={StaticResource InverseBoolToVis}}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <Grid Grid.Column="2"
+                                          VerticalAlignment="Center">
+                                        <TextBlock x:Name="TrackDuration"
+                                                   Text="{Binding Track.DurationText}"
+                                                   FontSize="{DynamicResource FontSize11}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,4,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="Opacity" Value="0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel x:Name="TrackActions"
+                                                    Orientation="Horizontal"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Opacity" Value="0" />
+                                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                                    <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                            <Setter Property="Opacity" Value="1" />
+                                                            <Setter Property="IsHitTestVisible" Value="True" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Микс по треку"
+                                                    Command="{Binding DataContext.Player.TrackMixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}">
+                                                <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Скопировать ссылку"
+                                                    Command="{Binding DataContext.CopyTrackLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}">
+                                                <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Добавить в плейлист"
+                                                    Command="{Binding DataContext.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}">
+                                                <TextBlock Text="&#xE710;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource AccentBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Открыть альбом"
+                                                    Command="{Binding DataContext.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}">
+                                                <TextBlock Text="&#xE93C;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource MutedBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Убрать из моей музыки"
+                                                    Command="{Binding DataContext.RemoveTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}"
+                                                    Visibility="{Binding IsFavoriteSection, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="&#xE74D;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize12}" Foreground="{DynamicResource DangerBrush}" />
+                                            </Button>
+                                            <Button Style="{StaticResource TrackActionButton}"
+                                                    ToolTip="Добавить в избранное"
+                                                    Command="{Binding DataContext.AddTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding Track}"
+                                                    Visibility="{Binding IsFavoriteSection, Converter={StaticResource InverseBoolToVis}}">
+                                                <TextBlock Text="&#xEB51;" FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize13}" Foreground="{DynamicResource AccentBrush}" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Text="{Binding FavoritesEmptyText}"
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding ShowFavoritesEmpty, Converter={StaticResource BoolToVis}}" />
+
+                    <TextBlock Text="{Binding SearchEmptyText}"
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding ShowSearchEmpty, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <!-- Скачанные треки -->
+                <Grid Visibility="{Binding IsDownloadsVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Text="{Binding DownloadsStatus}"
+                                       Style="{StaticResource Caption}" />
+                        </StackPanel>
+                        <Button Content="Обновить"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,6"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Command="{Binding RefreshDownloadsCommand}" />
+                    </Grid>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding DownloadedTracks}"
+                             Style="{StaticResource ClickableTrackList}"
+                             Visibility="{Binding HasDownloadedTracks, Converter={StaticResource BoolToVis}}"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel"
+                             ScrollViewer.CanContentScroll="True"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="38" Height="38">
+                                        <Border CornerRadius="{DynamicResource SmallRadius}"
+                                                Background="{DynamicResource SoftBrush}"
+                                                BorderBrush="{DynamicResource LineBrush}"
+                                                BorderThickness="1"
+                                                ClipToBounds="True">
+                                            <Border.Clip>
+                                                <RectangleGeometry Rect="0,0,38,38" RadiusX="8" RadiusY="8" />
+                                            </Border.Clip>
+                                            <Grid>
+                                                <ContentControl Style="{StaticResource ZocLogoMark}" />
+                                                <controls:RemoteImage SourceUrl="{Binding ThumbUrl}"
+                                                                      DecodePixelWidth="96"
+                                                                      Stretch="UniformToFill" />
+                                                <Grid x:Name="DownloadPlayOverlay" Opacity="0"
+                                                      Background="#99000000">
+                                                    <TextBlock Text="&#xE768;"
+                                                               FontFamily="{StaticResource GlyphFont}"
+                                                               FontSize="{DynamicResource FontSize15}"
+                                                               Foreground="White"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                        <Button Width="38" Height="38"
+                                                Padding="0"
+                                                Background="Transparent"
+                                                BorderThickness="0"
+                                                Style="{StaticResource ThumbOverlayButton}"
+                                                Command="{Binding DataContext.PlayDownloadedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" />
+                                        <Grid.Triggers>
+                                            <EventTrigger RoutedEvent="MouseEnter">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="DownloadPlayOverlay"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="1" Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                            <EventTrigger RoutedEvent="MouseLeave">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="DownloadPlayOverlay"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="0" Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Grid.Triggers>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding DisplayTitle}"
+                                                   FontSize="{DynamicResource FontSize12_5}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding DisplayArtist}"
+                                                   FontSize="{DynamicResource FontSize10_5}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding DurationText}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <Button Grid.Column="3"
+                                            Style="{StaticResource TrackActionButton}"
+                                            ToolTip="Удалить скачанный файл"
+                                            Command="{Binding DataContext.RemoveDownloadedTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Text="&#xE74D;"
+                                                   FontFamily="{StaticResource GlyphFont}"
+                                                   FontSize="{DynamicResource FontSize12}"
+                                                   Foreground="{DynamicResource DangerBrush}" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding IsDownloadsLoading, Converter={StaticResource BoolToVis}}">
+                        <ProgressBar Width="180"
+                                     Height="4"
+                                     IsIndeterminate="True"
+                                     Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Text="Сканирую и уточняю треки…"
+                                   Style="{StaticResource Caption}"
+                                   TextAlignment="Center"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="Center"
+                                Visibility="{Binding ShowDownloadsEmpty, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Здесь появятся треки, которые уже сохранены на диск."
+                                   Style="{StaticResource Caption}"
+                                   TextAlignment="Center" />
+                        <TextBlock Text="Включите сохранение в кэш в настройках воспроизведения или просто послушайте трек."
+                                   Style="{StaticResource Micro}"
+                                   TextAlignment="Center"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Плейлисты -->
+                <ScrollViewer Visibility="{Binding IsPlaylistsVisible, Converter={StaticResource BoolToVis}}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel MaxWidth="1320" HorizontalAlignment="Stretch">
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Плейлисты"
+                                       FontSize="{DynamicResource FontSize13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       VerticalAlignment="Center" />
+                            <Button Content="Создать плейлист"
+                                    Style="{StaticResource AccentButton}"
+                                    Padding="12,6"
+                                    FontSize="{DynamicResource FontSize11}"
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding CreatePlaylistCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding PlaylistsView}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="252">
+                                        <Grid.Triggers>
+                                            <EventTrigger RoutedEvent="MouseEnter">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="EditPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="1"
+                                                                         Duration="0:0:0.12" />
+                                                        <DoubleAnimation Storyboard.TargetName="PinPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="1"
+                                                                         Duration="0:0:0.12" />
+                                                        <DoubleAnimation Storyboard.TargetName="TransferPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="1"
+                                                                         Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                            <EventTrigger RoutedEvent="MouseLeave">
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="EditPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="0"
+                                                                         Duration="0:0:0.12" />
+                                                        <DoubleAnimation Storyboard.TargetName="PinPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="0"
+                                                                         Duration="0:0:0.12" />
+                                                        <DoubleAnimation Storyboard.TargetName="TransferPlaylistButton"
+                                                                         Storyboard.TargetProperty="Opacity"
+                                                                         To="0"
+                                                                         Duration="0:0:0.12" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </EventTrigger>
+                                        </Grid.Triggers>
+                                    <Button Width="252"
+                                            Style="{StaticResource PlaylistTileButton}"
+                                            Command="{Binding DataContext.OpenPlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+                                                <Border Width="200" Height="200"
+                                                        CornerRadius="16"
+                                                        Background="{DynamicResource AccentSoftBrush}"
+                                                        ClipToBounds="True">
+                                                    <Border.Clip>
+                                                        <RectangleGeometry Rect="0,0,200,200" RadiusX="16" RadiusY="16" />
+                                                    </Border.Clip>
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Initial}"
+                                                                   FontSize="{DynamicResource FontSize22}"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                        <controls:RemoteImage SourceUrl="{Binding DisplayPhotoUrl}"
+                                                                              DecodePixelWidth="448"
+                                                                              Stretch="UniformToFill"
+                                                                              RenderOptions.BitmapScalingMode="HighQuality"
+                                                                              Visibility="{Binding HasPreviewCollage, Converter={StaticResource InverseBoolToVis}}" />
+                                                        <UniformGrid Rows="2" Columns="2"
+                                                                     Visibility="{Binding HasPreviewCollage, Converter={StaticResource BoolToVis}}">
+                                                            <controls:RemoteImage SourceUrl="{Binding PreviewCover1}" DecodePixelWidth="180" Stretch="UniformToFill" />
+                                                            <controls:RemoteImage SourceUrl="{Binding PreviewCover2}" DecodePixelWidth="180" Stretch="UniformToFill" />
+                                                            <controls:RemoteImage SourceUrl="{Binding PreviewCover3}" DecodePixelWidth="180" Stretch="UniformToFill" />
+                                                            <controls:RemoteImage SourceUrl="{Binding PreviewCover4}" DecodePixelWidth="180" Stretch="UniformToFill" />
+                                                        </UniformGrid>
+                                                        <Rectangle Fill="{StaticResource PixelGridBrush}"
+                                                                   IsHitTestVisible="False" />
+                                                    </Grid>
+                                                </Border>
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding Title}"
+                                                       FontSize="{DynamicResource FontSize14}"
+                                                       FontWeight="SemiBold"
+                                                       Margin="2,10,2,0"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding CountText}"
+                                                       FontSize="{DynamicResource FontSize10_5}"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Margin="2,3,2,0" />
+                                        </StackPanel>
+                                    </Button>
+                                        <Button x:Name="TransferPlaylistButton"
+                                                Width="28" Height="28"
+                                                Padding="0"
+                                                Margin="0,8,82,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                Panel.ZIndex="2"
+                                                Opacity="0"
+                                                Style="{StaticResource PlayerIconButton}"
+                                                ToolTip="Перенести в другой сервис"
+                                                Command="{Binding DataContext.TransferPlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE8AB;"
+                                                       FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize12}"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                        <Button x:Name="PinPlaylistButton"
+                                                Width="28" Height="28"
+                                                Padding="0"
+                                                Margin="0,8,48,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                Panel.ZIndex="2"
+                                                Opacity="0"
+                                                Style="{StaticResource PlayerIconButton}"
+                                                ToolTip="Закрепить плейлист"
+                                                Command="{Binding DataContext.TogglePinPlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE718;"
+                                                       FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize12}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Button>
+                                        <Button x:Name="EditPlaylistButton"
+                                                Width="28" Height="28"
+                                                Padding="0"
+                                                Margin="0,8,14,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                Panel.ZIndex="2"
+                                                Opacity="0"
+                                                Style="{StaticResource PlayerIconButton}"
+                                                Visibility="{Binding IsOwn, Converter={StaticResource BoolToVis}}"
+                                                ToolTip="Редактировать плейлист"
+                                                Command="{Binding DataContext.EditPlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE70F;"
+                                                       FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize12}"
+                                                       Foreground="{DynamicResource MutedBrush}" />
+                                        </Button>
+                                        <Border Width="26" Height="26"
+                                                Margin="10"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Top"
+                                                CornerRadius="13"
+                                                Background="#B3000000"
+                                                Panel.ZIndex="3"
+                                                IsHitTestVisible="False"
+                                                Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="&#xE718;"
+                                                       FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize12}"
+                                                       Foreground="White"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding PlaylistsEmptyText}"
+                                   Style="{StaticResource Caption}"
+                                   Margin="0,12,0,0"
+                                   HorizontalAlignment="Center"
+                                   Visibility="{Binding HasVisiblePlaylists, Converter={StaticResource InverseBoolToVis}}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Друзья -->
+                <Grid Visibility="{Binding IsFriendsVisible, Converter={StaticResource BoolToVis}}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Friends}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <controls:ResponsiveUniformGrid MinItemWidth="220" MaximumColumns="4" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource PlaylistTileButton}"
+                                                Command="{Binding DataContext.OpenFriendCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="44" Height="44"
+                                                        CornerRadius="{DynamicResource SmallRadius}"
+                                                        Background="{DynamicResource AccentSoftBrush}"
+                                                        ClipToBounds="True">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Initial}"
+                                                                   FontSize="{DynamicResource FontSize17}" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        <controls:RemoteImage SourceUrl="{Binding Photo100}" Stretch="UniformToFill" />
+                                                    </Grid>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSize12_5}"
+                                                               FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="Любимые треки и плейлисты" FontSize="{DynamicResource FontSize10_5}"
+                                                               Foreground="{DynamicResource MutedBrush}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Друзья не найдены."
+                                       Style="{StaticResource Caption}"
+                                       Margin="0,12,0,0"
+                                       Visibility="{Binding HasFriends, Converter={StaticResource InverseBoolToVis}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Музыка друга -->
+                <Grid Visibility="{Binding IsFriendDetailVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="← Друзья"
+                                Style="{StaticResource LinkButton}"
+                                Padding="8,4"
+                                Command="{Binding BackToFriendsCommand}" />
+                        <Border Width="28" Height="28"
+                                CornerRadius="14"
+                                Background="{DynamicResource AccentSoftBrush}"
+                                ClipToBounds="True"
+                                Margin="10,0,0,0">
+                            <Grid>
+                                <TextBlock Text="{Binding FriendInitial}" FontSize="{DynamicResource FontSize12}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentDarkBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <controls:RemoteImage SourceUrl="{Binding FriendPhoto}" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="{Binding FriendTitle}"
+                                   FontSize="{DynamicResource FontSize13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid Visibility="{Binding IsFriendPlaylistVisible, Converter={StaticResource InverseBoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource Card}" Margin="0,0,6,0" Padding="10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Любимые треки" FontSize="{DynamicResource FontSize12}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}" Margin="2,0,0,6" />
+                                    <ListBox Grid.Row="1"
+                                             ItemsSource="{Binding FriendFavorites}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                                             Style="{StaticResource ClickableTrackList}" ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                                                            </ListBox>
+                                    <TextBlock Grid.Row="1" Text="У друга нет любимых треков."
+                                               Style="{StaticResource Caption}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding HasFriendFavorites, Converter={StaticResource InverseBoolToVis}}" />
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Плейлисты" FontSize="{DynamicResource FontSize12}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}" Margin="2,0,0,6" />
+                                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding FriendPlaylists}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource GhostButton}"
+                                                            HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Stretch"
+                                                            Padding="8,6"
+                                                            Margin="0,0,0,4"
+                                                            Command="{Binding DataContext.OpenFriendPlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <Border Padding="4,2"
+                                                                CornerRadius="{DynamicResource SmallRadius}"
+                                                                BorderThickness="1">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                                                    <Setter Property="Background" Value="Transparent" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Width="36" Height="36"
+                                                                    CornerRadius="{DynamicResource SmallRadius}"
+                                                                    Background="{DynamicResource AccentSoftBrush}"
+                                                                    ClipToBounds="True">
+                                                                <Grid>
+                                                                    <TextBlock Text="{Binding Initial}" FontSize="{DynamicResource FontSize14}"
+                                                                               Foreground="{DynamicResource AccentDarkBrush}"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                    <controls:RemoteImage SourceUrl="{Binding DisplayPhotoUrl}" Stretch="UniformToFill" />
+                                                                </Grid>
+                                                            </Border>
+                                                            <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize11_5}"
+                                                                           FontWeight="SemiBold"
+                                                                           TextTrimming="CharacterEllipsis">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsOwn}" Value="True">
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Text="{Binding CountText}" FontSize="{DynamicResource FontSize10}"
+                                                                           Foreground="{DynamicResource MutedBrush}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                        </Border>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <TextBlock Grid.Row="1" Text="Плейлистов нет."
+                                               Style="{StaticResource Caption}" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding HasFriendPlaylists, Converter={StaticResource InverseBoolToVis}}" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid Visibility="{Binding IsFriendPlaylistVisible, Converter={StaticResource BoolToVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Button Content="← Назад"
+                                        Style="{StaticResource LinkButton}"
+                                        Padding="8,4"
+                                        Command="{Binding BackToFriendCommand}" />
+                                <TextBlock Text="{Binding FriendPlaylistTitle}" FontSize="{DynamicResource FontSize12_5}"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                                           VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding FriendPlaylistTracks}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                                     Style="{StaticResource ClickableTrackList}"
+                                     ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                                            </ListBox>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+
+                <!-- Рекомендации -->
+                <Grid Visibility="{Binding IsTop100Visible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Топ-100 треков 2026"
+                                   FontSize="{DynamicResource FontSize17}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Самые прослушиваемые треки года в Яндекс Музыке"
+                                   Style="{StaticResource Caption}"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Top100}"
+                             Style="{StaticResource ClickableTrackList}"
+                             VirtualizingPanel.IsVirtualizing="True"
+                             VirtualizingPanel.VirtualizationMode="Recycling"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="3,2">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="40" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="34" Height="34"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource SoftBrush}"
+                                            ClipToBounds="True">
+                                        <controls:RemoteImage SourceUrl="{Binding ThumbUrl}"
+                                                              DecodePixelWidth="80"
+                                                              Stretch="UniformToFill" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Height="16"
+                                                    MinWidth="16"
+                                                    Padding="0"
+                                                    Margin="0,0,6,0"
+                                                    Style="{StaticResource LyricsBadge}"
+                                                    Visibility="{Binding ShowLyricsBadge, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="E"
+                                                           FontSize="{DynamicResource FontSize8_5}"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource MutedBrush}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding DisplayTitle}"
+                                                       FontSize="{DynamicResource FontSize12}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding Converter={StaticResource TrackArtistLinks}}"
+                                                      HorizontalAlignment="Left">
+                                            <ItemsControl.Style>
+                                                <Style TargetType="ItemsControl">
+                                                    <Setter Property="Margin" Value="0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ShowLyricsBadge}" Value="True">
+                                                            <Setter Property="Margin" Value="22,0,0,0" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ItemsControl.Style>
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button Content="{Binding Name}"
+                                                                Style="{StaticResource ArtistLinkButton}"
+                                                                FontSize="{DynamicResource FontSize10}"
+                                                                ToolTip="Перейти к исполнителю"
+                                                                Command="{Binding DataContext.OpenArtistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <TextBlock Text=", "
+                                                                   FontSize="{DynamicResource FontSize10}"
+                                                                   Foreground="{DynamicResource MutedBrush}"
+                                                                   IsHitTestVisible="False"
+                                                                   Visibility="{Binding IsLast, Converter={StaticResource InverseBoolToVis}}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding DurationText}"
+                                               FontSize="{DynamicResource FontSize10_5}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Right"
+                                               Margin="4,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Opacity" Value="1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                                HorizontalAlignment="Right">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Setter Property="IsHitTestVisible" Value="False" />
+                                                <Setter Property="KeyboardNavigation.TabNavigation" Value="None" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                        <Setter Property="IsHitTestVisible" Value="True" />
+                                                        <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Button Style="{StaticResource TrackActionButton}" ToolTip="В избранное / убрать"
+                                                Command="{Binding DataContext.ToggleTrackFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xEB51;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize13}"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                        <Button Style="{StaticResource TrackActionButton}" ToolTip="В плейлист"
+                                                Command="{Binding DataContext.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize12}"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                        <Button Style="{StaticResource TrackActionButton}" ToolTip="Играть"
+                                                Command="{Binding DataContext.PlayTrackCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize12}"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Grid.Row="1"
+                               Text="Загружаю чарт…"
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsTop100Loading, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Grid.Row="1"
+                               Text="Чарт временно недоступен. Нажмите «Топ-100» ещё раз."
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding ShowTop100Empty, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+
+                <Grid Visibility="{Binding IsRecommendationGalleryVisible, Converter={StaticResource BoolToVis}}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel MaxWidth="1320" HorizontalAlignment="Stretch">
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Рекомендации"
+                                           FontSize="{DynamicResource FontSize13}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           VerticalAlignment="Center" />
+                                <Button Content="Обновить рекомендации"
+                                        Style="{StaticResource GhostButton}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Padding="10,4"
+                                        FontSize="{DynamicResource FontSize11}"
+                                        Command="{Binding RefreshRecommendationsCommand}" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Recommendations}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource PlaylistTileButton}"
+                                                Width="252"
+                                                HorizontalContentAlignment="Stretch"
+                                                Command="{Binding DataContext.OpenRecommendationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch">
+                                                    <Border Width="200" Height="200"
+                                                            CornerRadius="16"
+                                                            Background="{DynamicResource AccentSoftBrush}"
+                                                            ClipToBounds="True">
+                                                        <Border.Clip>
+                                                            <RectangleGeometry Rect="0,0,200,200" RadiusX="16" RadiusY="16" />
+                                                        </Border.Clip>
+                                                        <Grid>
+                                                            <controls:RemoteImage SourceUrl="{Binding CoverUrl}"
+                                                                                  DecodePixelWidth="448"
+                                                                                  Stretch="UniformToFill"
+                                                                                  RenderOptions.BitmapScalingMode="HighQuality" />
+                                                            <Rectangle Fill="{StaticResource PixelGridBrush}"
+                                                                       IsHitTestVisible="False" />
+                                                        </Grid>
+                                                    </Border>
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="{DynamicResource FontSize14}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           Margin="2,10,2,0"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Subtitle}"
+                                                           FontSize="{DynamicResource FontSize10_5}"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           Margin="2,3,2,0"
+                                                           TextWrapping="Wrap"
+                                                           MaxHeight="42"
+                                                           ToolTip="{Binding Subtitle}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Пока нет рекомендаций."
+                                       Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0"
+                                       Visibility="{Binding HasRecommendations, Converter={StaticResource InverseBoolToVis}}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- Рекомендации: подборка -->
+                <Grid Visibility="{Binding IsRecommendationDetailVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Content="← Рекомендации"
+                                Style="{StaticResource LinkButton}"
+                                Padding="0"
+                                FontSize="{DynamicResource FontSize12}"
+                                Foreground="{DynamicResource MutedBrush}"
+                                VerticalAlignment="Center"
+                                Command="{Binding BackToRecommendationsCommand}" />
+                        <Border Grid.Column="1"
+                                Width="54" Height="54"
+                                Margin="14,0,0,0"
+                                CornerRadius="12"
+                                Background="{DynamicResource AccentSoftBrush}"
+                                ClipToBounds="True">
+                            <Border.Clip>
+                                <RectangleGeometry Rect="0,0,54,54" RadiusX="12" RadiusY="12" />
+                            </Border.Clip>
+                            <Grid>
+                                <controls:RemoteImage SourceUrl="{Binding SelectedRecommendation.CoverUrl}"
+                                                      DecodePixelWidth="448"
+                                                      Stretch="UniformToFill"
+                                                      RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Rectangle Fill="{StaticResource PixelGridBrush}" IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SelectedRecommendation.Title}"
+                                       FontSize="{DynamicResource FontSize18}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SelectedRecommendation.Subtitle}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding SelectedRecommendation.Tracks}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                             Style="{StaticResource ClickableTrackList}"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                            </ListBox>
+                </Grid>
+
+                <!-- VK Микс -->
+                <Grid Visibility="{Binding IsMixVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="VK Микс"
+                                   FontSize="{DynamicResource FontSize13}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text=" · персональная волна по вашим лайкам"
+                                   Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center"
+                                   Margin="6,0,0,0" />
+                    </StackPanel>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding MixTracks}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                             Style="{StaticResource ClickableTrackList}"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                            </ListBox>
+                    <TextBlock Text="Нажмите «VK Микс», чтобы получить волну."
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding HasMixTracks, Converter={StaticResource InverseBoolToVis}}" />
+                </Grid>
+
+                <!-- Очередь -->
+                <Grid Visibility="{Binding IsQueueVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="Очередь"
+                                   FontSize="{DynamicResource FontSize13}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding QueueSummary}"
+                                   Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Player.Queue}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                             Style="{StaticResource ClickableTrackList}"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                            </ListBox>
+                    <TextBlock Text="Очередь пуста. Включите любой трек."
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding HasQueue, Converter={StaticResource InverseBoolToVis}}" />
+                </Grid>
+
+                <!-- Плейлист -->
+                <Grid Visibility="{Binding IsPlaylistDetailVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Button Content="← Плейлисты"
+                                Style="{StaticResource LinkButton}"
+                                Padding="8,4"
+                                Command="{Binding BackToPlaylistsCommand}" />
+                        <TextBlock Text="{Binding PlaylistTitle}"
+                                   FontSize="{DynamicResource FontSize13}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding PlaylistTracksView}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                             Style="{StaticResource ClickableTrackList}"
+                             ScrollViewer.ScrollChanged="TrackList_ScrollChanged">
+                                            </ListBox>
+
+                    <TextBlock Text="{Binding PlaylistTracksEmptyText}"
+                               Style="{StaticResource Caption}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding HasVisiblePlaylistTracks, Converter={StaticResource InverseBoolToVis}}" />
+                </Grid>
+
+                <!-- Страница исполнителя -->
+                <Grid Visibility="{Binding IsArtistOpen, Converter={StaticResource BoolToVis}}"
+                      Panel.ZIndex="30"
+                      Background="{DynamicResource BgBrush}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="← Назад"
+                                Style="{StaticResource LinkButton}"
+                                Padding="8,4"
+                                Command="{Binding BackFromArtistCommand}" />
+                        <TextBlock Text="Исполнитель"
+                                   FontSize="{DynamicResource FontSize12}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1"
+                            Height="170"
+                            CornerRadius="{DynamicResource PanelRadius}"
+                            ClipToBounds="True"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            Margin="0,0,0,10">
+                        <Grid Margin="20,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="130" Height="130"
+                                    CornerRadius="65"
+                                    Background="{DynamicResource SoftBrush}"
+                                    BorderBrush="#33FFFFFF"
+                                    BorderThickness="1">
+                                <Border.Clip>
+                                    <RectangleGeometry Rect="0,0,130,130" RadiusX="65" RadiusY="65" />
+                                </Border.Clip>
+                                <Grid>
+                                    <TextBlock Text="{Binding ArtistInitial}"
+                                               FontSize="{DynamicResource FontSize52}"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentDarkBrush}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                    <controls:RemoteImage SourceUrl="{Binding ArtistPhotoUrl}"
+                                                          DecodePixelWidth="320"
+                                                          Stretch="UniformToFill" />
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1"
+                                        Margin="20,0,0,0"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Исполнитель"
+                                           FontSize="{DynamicResource FontSize11}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock Text="{Binding ArtistName}"
+                                           FontSize="{DynamicResource FontSize30}"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,4,0,0" />
+                                <TextBlock Text="{Binding ArtistListenersText}"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           Margin="0,4,0,0"
+                                           Visibility="{Binding HasArtistListeners, Converter={StaticResource BoolToVis}}" />
+                                <TextBlock Text="{Binding ArtistDescription}"
+                                           FontSize="{DynamicResource FontSize11}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           TextWrapping="Wrap"
+                                           MaxHeight="44"
+                                           Margin="0,8,0,0"
+                                           Visibility="{Binding HasArtistDescription, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,6,0" Padding="10">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Треки"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           Margin="2,0,0,6" />
+                                <ListBox Grid.Row="1"
+                                         ItemsSource="{Binding ArtistTracks}"
+                             ItemTemplate="{StaticResource TrackRowTemplate}"
+                                         Style="{StaticResource ClickableTrackList}"
+                                         ScrollViewer.ScrollChanged="TrackList_ScrollChanged"
+                                         Margin="0,0,0,6">
+                                                                    </ListBox>
+                                <TextBlock Grid.Row="1"
+                                           Text="У исполнителя пока нет треков."
+                                           Style="{StaticResource Caption}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding HasArtistTracks, Converter={StaticResource InverseBoolToVis}}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="10">
+                            <Grid>
+                                <!-- VK: плейлисты и альбомы -->
+                                <Grid Visibility="{Binding ShowArtistPlaylists, Converter={StaticResource BoolToVis}}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Плейлисты"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Margin="2,0,0,6" />
+                                    <ListBox Grid.Row="1"
+                                             ItemsSource="{Binding ArtistPlaylists}"
+                                             Style="{StaticResource TrackList}"
+                                             Margin="0,0,0,6">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource GhostButton}"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="6,5"
+                                                        Margin="0,0,0,4"
+                                                        Command="{Binding DataContext.OpenArtistPlaylistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="40" Height="40"
+                                                                CornerRadius="{DynamicResource SmallRadius}"
+                                                                Background="{DynamicResource AccentSoftBrush}"
+                                                                ClipToBounds="True">
+                                                            <Grid>
+                                                                <TextBlock Text="{Binding Initial}"
+                                                                           FontSize="{DynamicResource FontSize15}"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource AccentDarkBrush}"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                                <controls:RemoteImage SourceUrl="{Binding DisplayPhotoUrl}"
+                                                                                      Stretch="UniformToFill" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextBrush}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding CountText}"
+                                                                       FontSize="{DynamicResource FontSize10}"
+                                                                       Foreground="{DynamicResource MutedBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock Grid.Row="1"
+                                               Text="Плейлистов не найдено."
+                                               Style="{StaticResource Caption}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding HasArtistPlaylists, Converter={StaticResource InverseBoolToVis}}" />
+
+                                    <TextBlock Grid.Row="2"
+                                               Text="Альбомы"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Margin="2,10,0,6" />
+                                    <ListBox Grid.Row="3"
+                                             ItemsSource="{Binding ArtistAlbums}"
+                                             Style="{StaticResource TrackList}"
+                                             Margin="0,0,0,6">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource GhostButton}"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="6,5"
+                                                        Margin="0,0,0,4"
+                                                        Command="{Binding DataContext.OpenArtistAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="40" Height="40"
+                                                                CornerRadius="{DynamicResource SmallRadius}"
+                                                                Background="{DynamicResource AccentSoftBrush}"
+                                                                ClipToBounds="True">
+                                                            <Grid>
+                                                                <TextBlock Text="♪"
+                                                                           FontSize="{DynamicResource FontSize18}"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource AccentDarkBrush}"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                                <controls:RemoteImage SourceUrl="{Binding Thumb.Best}"
+                                                                                      Stretch="UniformToFill" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextBrush}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="Альбом"
+                                                                       FontSize="{DynamicResource FontSize10}"
+                                                                       Foreground="{DynamicResource MutedBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock Grid.Row="3"
+                                               Text="Альбомов не найдено."
+                                               Style="{StaticResource Caption}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding HasArtistAlbums, Converter={StaticResource InverseBoolToVis}}" />
+                                </Grid>
+
+                                <!-- Яндекс: только альбомы -->
+                                <Grid Visibility="{Binding ShowArtistPlaylists, Converter={StaticResource InverseBoolToVis}}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Альбомы"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Margin="2,0,0,6" />
+                                    <ListBox Grid.Row="1"
+                                             ItemsSource="{Binding ArtistAlbums}"
+                                             Style="{StaticResource TrackList}"
+                                             Margin="0,0,0,6">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource GhostButton}"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="6,5"
+                                                        Margin="0,0,0,4"
+                                                        Command="{Binding DataContext.OpenArtistAlbumCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="40" Height="40"
+                                                                CornerRadius="{DynamicResource SmallRadius}"
+                                                                Background="{DynamicResource AccentSoftBrush}"
+                                                                ClipToBounds="True">
+                                                            <Grid>
+                                                                <TextBlock Text="♪"
+                                                                           FontSize="{DynamicResource FontSize18}"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource AccentDarkBrush}"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                                <controls:RemoteImage SourceUrl="{Binding Thumb.Best}"
+                                                                                      Stretch="UniformToFill" />
+                                                            </Grid>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource TextBrush}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="Альбом"
+                                                                       FontSize="{DynamicResource FontSize10}"
+                                                                       Foreground="{DynamicResource MutedBrush}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock Grid.Row="1"
+                                               Text="Альбомов не найдено."
+                                               Style="{StaticResource Caption}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="{Binding HasArtistAlbums, Converter={StaticResource InverseBoolToVis}}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.ColumnSpan="2"
+                                Background="#99000000"
+                                Visibility="{Binding IsArtistLoading, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Загружаю исполнителя…"
+                                       Foreground="White"
+                                       FontSize="{DynamicResource FontSize14}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                </Grid>
+
+            </Grid>
+
+            <Grid Grid.Row="2"
+                  Margin="0,8,0,0"
+                  Panel.ZIndex="20"
+                  Visibility="{Binding ShowLibraryLoading, Converter={StaticResource BoolToVis}}">
+                <Border Background="{DynamicResource CardBrush}"
+                        CornerRadius="{DynamicResource PanelRadius}"
+                        Opacity="0.94">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True"
+                                     Width="180"
+                                     Height="4"
+                                     Foreground="{DynamicResource AccentBrush}"
+                                     Background="{DynamicResource SoftBrush}" />
+                        <TextBlock Text="Загружаем библиотеку…"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   FontSize="{DynamicResource FontSize12}"
+                                   Margin="0,10,0,0"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Grid.Row="3" Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding StatusText}"
+                           Style="{StaticResource Caption}"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ErrorText}"
+                           Foreground="{DynamicResource DangerBrush}"
+                           FontSize="{DynamicResource FontSize11}"
+                           TextWrapping="Wrap"
+                           MaxWidth="420"
+                           Margin="12,0,0,0"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </Grid>
+        <Grid Visibility="{Binding IsYandexPageVisible, Converter={StaticResource BoolToVis}}"
+              Background="Transparent">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel MaxWidth="640" Margin="0,18,0,18" HorizontalAlignment="Center">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="/Assets/Services/yandex.png" Width="30" Height="30" Stretch="Uniform" />
+                            <TextBlock Text="Яндекс Музыка" FontSize="{DynamicResource FontSize18}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <ContentControl HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource ServiceSwitcherTemplate}" />
+                    </Grid>
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Подключение Яндекс Музыки" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="Установите расширение yandex-music-token, скопируйте токен и вставьте его сюда."
+                                       Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <TextBlock Text="ТОКЕН" Style="{StaticResource Micro}" FontWeight="Bold" Margin="0,18,0,0" />
+                            <TextBox Text="{Binding YandexApiKeyInput, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource InputBox}" Height="34" Margin="0,6,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Войти" Style="{StaticResource AccentButton}"
+                                        Padding="18,7" Command="{Binding YandexApiKeyLoginCommand}" />
+                                <Button Content="Скачать расширение →" Style="{StaticResource LinkButton}"
+                                        Padding="10,6" Margin="8,0,0,0"
+                                        Command="{Binding OpenServiceUrlCommand}"
+                                        CommandParameter="{Binding YandexApiKeyUrl}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding YandexAuthStatus}"
+                                       Foreground="{DynamicResource AccentDarkBrush}"
+                                       FontSize="{DynamicResource FontSize11_5}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+
+    </Grid>
+</UserControl>

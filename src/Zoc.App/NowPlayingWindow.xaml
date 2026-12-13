@@ -1,0 +1,1406 @@
+﻿<Window x:Class="Zoc.App.NowPlayingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Zoc.App.Controls"
+        xmlns:conv="clr-namespace:Zoc.App.Converters"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Сейчас играет"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="{DynamicResource BgBrush}"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        ResizeMode="CanResize"
+        MinWidth="720"
+        MinHeight="500"
+        FontFamily="{DynamicResource AppFont}"
+        Foreground="{DynamicResource TextBrush}"
+        Loaded="Window_Loaded"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="8"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis" />
+            <conv:TrackArtistLinksConverter x:Key="TrackArtistLinks" />
+            <conv:ScaledTextWidthConverter x:Key="ScaledTextWidth" />
+
+            <DataTemplate x:Key="FocusLyricLineTemplate">
+                <Button Style="{StaticResource LinkButton}"
+                        Padding="{Binding DataContext.LyricsLinePadding, RelativeSource={RelativeSource AncestorType=Window}}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Command="{Binding DataContext.SeekLyricCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding}">
+                <Grid HorizontalAlignment="Stretch">
+                    <TextBlock Text="{Binding Text}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Stretch"
+                               MaxWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource ScaledTextWidth}}"
+                               Margin="40,0"
+                               FontFamily="{Binding DataContext.LyricsFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
+                               FontSize="{Binding DataContext.LyricsFontSize, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <TextBlock.RenderTransform>
+                            <ScaleTransform ScaleX="1" ScaleY="1" />
+                        </TextBlock.RenderTransform>
+                        <TextBlock.RenderTransformOrigin>0.5,0.5</TextBlock.RenderTransformOrigin>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                <Setter Property="Opacity" Value="0.62" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="Foreground" Value="White" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                        <Setter Property="Opacity" Value="1" />
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                     From="0.62"
+                                                                     To="1"
+                                                                     Duration="0:0:0.16">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                     To="1.24"
+                                                                     Duration="0:0:0.18">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                     To="1.24"
+                                                                     Duration="0:0:0.18">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                     To="0.62"
+                                                                     Duration="0:0:0.22">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                     To="1"
+                                                                     Duration="0:0:0.22">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                     To="1"
+                                                                     Duration="0:0:0.22">
+                                                        <DoubleAnimation.EasingFunction>
+                                                            <CubicEase EasingMode="EaseOut" />
+                                                        </DoubleAnimation.EasingFunction>
+                                                    </DoubleAnimation>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                </Button>
+            </DataTemplate>
+
+            <DataTemplate x:Key="QueueArtistsTemplate">
+                <ItemsControl ItemsSource="{Binding Converter={StaticResource TrackArtistLinks}}"
+                              HorizontalAlignment="Left">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{Binding Name}"
+                                        Style="{StaticResource LinkButton}"
+                                        Padding="0"
+                                        FontSize="{DynamicResource FontSize10_5}"
+                                        Foreground="{DynamicResource MutedBrush}"
+                                        ToolTip="Перейти к исполнителю"
+                                        Click="Artist_Click" />
+                                <TextBlock Text=", "
+                                           FontSize="{DynamicResource FontSize10}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           Visibility="{Binding IsLast, Converter={StaticResource InverseBoolToVis}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Border Background="{DynamicResource BgBrush}"
+                 />
+        <controls:RemoteImage SourceUrl="{Binding CoverUrl}"
+                              DecodePixelWidth="512"
+                              Opacity="0.16"
+                              Stretch="UniformToFill"
+                              IsHitTestVisible="False"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch"
+                              RenderOptions.BitmapScalingMode="HighQuality"
+                              
+                              Visibility="{Binding Background.ShowCover, Converter={StaticResource BoolToVis}}" />
+        <controls:LiveMusicBackground x:Name="LiveBackground"
+                                      Mode="{Binding Background.Mode}"
+                                      Palette="{Binding Background.Palette}"
+                                      Quality="{Binding Background.Quality}"
+                                      TargetFps="{Binding Background.BackgroundFps}"
+                                      EffectAmount="{Binding Background.EffectAmount}"
+                                      Visibility="{Binding Background.ShowLive, Converter={StaticResource BoolToVis}}" />
+        <controls:AnimatedImageBackground x:Name="AnimatedBackground"
+                                           SourcePath="{Binding Background.ActiveCustomPath}"
+                                           Opacity="0.32"
+                                           Visibility="{Binding Background.ShowCustom, Converter={StaticResource BoolToVis}}" />
+        <Grid x:Name="VideoHost"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch"
+              Visibility="Collapsed"
+              ClipToBounds="True"
+              IsHitTestVisible="False"
+              Panel.ZIndex="2">
+            <wv2:WebView2CompositionControl x:Name="VideoBackground"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            IsHitTestVisible="False"
+                                            Focusable="False" />
+        </Grid>
+        <Border x:Name="BackgroundBrightnessOverlay"
+                Background="Black"
+                Opacity="{Binding Background.BackgroundDimOpacity}"
+                IsHitTestVisible="False"
+                Panel.ZIndex="3" />
+        <Border x:Name="VideoChromeMask"
+                Height="104"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                Visibility="Collapsed"
+                Panel.ZIndex="4">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#E6000000" Offset="0" />
+                    <GradientStop Color="#99000000" Offset="0.45" />
+                    <GradientStop Color="#00000000" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Border x:Name="VideoStatusHost"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,84,0,0"
+                Padding="12,6"
+                CornerRadius="{DynamicResource SmallRadius}"
+                Background="#99000000"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                Panel.ZIndex="16">
+            <TextBlock x:Name="VideoStatusText"
+                       FontSize="{DynamicResource FontSize11_5}"
+                       Foreground="White" />
+        </Border>
+
+        <Border x:Name="DragStrip"
+                Height="56"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                Cursor="SizeAll"
+                MouseLeftButtonDown="DragStrip_MouseDown"
+                MouseMove="DragStrip_MouseMove"
+                MouseLeftButtonUp="DragStrip_MouseUp"
+                LostMouseCapture="DragStrip_LostMouseCapture"
+                Panel.ZIndex="15" />
+
+        <StackPanel x:Name="TopChrome"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="24,24,24,0"
+                    Panel.ZIndex="20">
+            <Button x:Name="VideoButton"
+                    Width="36" Height="36"
+                    Padding="0"
+                    Margin="0,0,6,0"
+                    Style="{StaticResource LinkButton}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    AutomationProperties.Name="Видео с YouTube"
+                    ToolTip="Видео с YouTube · ПКМ — качество"
+                    Click="VideoButton_Click">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="VideoQualityMenu">
+                        <MenuItem x:Name="VideoQuality360"
+                                  Header="360p"
+                                  Tag="medium"
+                                  IsCheckable="True"
+                                  Click="VideoQuality_Click" />
+                        <MenuItem x:Name="VideoQuality720"
+                                  Header="720p"
+                                  Tag="hd720"
+                                  IsCheckable="True"
+                                  Click="VideoQuality_Click" />
+                        <MenuItem x:Name="VideoQuality1080"
+                                  Header="1080p"
+                                  Tag="hd1080"
+                                  IsCheckable="True"
+                                  Click="VideoQuality_Click" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <TextBlock x:Name="VideoGlyph"
+                           Text="&#xE714;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize17}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button x:Name="LyricsButton"
+                    Width="36" Height="36"
+                    Padding="0"
+                    Margin="0,0,6,0"
+                    Style="{StaticResource LinkButton}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    AutomationProperties.Name="Текст трека"
+                    ToolTip="Текст трека (ПКМ — настройки)"
+                    Command="{Binding ToggleLyricsCommand}"
+                    Visibility="{Binding HasTrack, Converter={StaticResource BoolToVis}}">
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="LyricsContextMenu">
+                        <MenuItem Header="Размер текста" IsEnabled="False" />
+                        <MenuItem Header="12 px" Tag="12" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="14 px" Tag="14" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="16 px" Tag="16" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="18 px" Tag="18" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="20 px" Tag="20" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="24 px" Tag="24" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="28 px" Tag="28" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="32 px" Tag="32" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="40 px" Tag="40" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="48 px" Tag="48" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="56 px" Tag="56" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="64 px" Tag="64" Click="LyricsFontSize_Click" />
+                        <MenuItem Header="72 px" Tag="72" Click="LyricsFontSize_Click" />
+                        <Separator />
+                        <MenuItem Header="Сдвиг текста" IsEnabled="False" />
+                        <MenuItem Header="-0.5 с" Tag="-0.5" Click="LyricsOffset_Click" />
+                        <MenuItem Header="-0.2 с" Tag="-0.2" Click="LyricsOffset_Click" />
+                        <MenuItem Header="0 с" Tag="0" Click="LyricsOffset_Click" />
+                        <MenuItem Header="+0.2 с" Tag="0.2" Click="LyricsOffset_Click" />
+                        <MenuItem Header="+0.5 с" Tag="0.5" Click="LyricsOffset_Click" />
+                        <Separator />
+                        <MenuItem Header="Отступы между строками" IsEnabled="False" />
+                        <MenuItem Header="Плотно" Tag="1.0" Click="LyricsLineSpacing_Click" />
+                        <MenuItem Header="Обычно" Tag="1.32" Click="LyricsLineSpacing_Click" />
+                        <MenuItem Header="Свободно" Tag="1.6" Click="LyricsLineSpacing_Click" />
+                        <MenuItem Header="Очень свободно" Tag="2.0" Click="LyricsLineSpacing_Click" />
+                        <MenuItem Header="Максимально" Tag="2.5" Click="LyricsLineSpacing_Click" />
+                        <Separator />
+                        <MenuItem x:Name="LyricsFontsHeader" Header="Шрифт" IsEnabled="False" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+                <TextBlock Text="&#xE720;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize17}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button x:Name="BrightnessButton"
+                    Width="36" Height="36"
+                    Padding="0"
+                    Margin="0,0,6,0"
+                    Style="{StaticResource LinkButton}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    AutomationProperties.Name="Яркость фона"
+                    Click="BrightnessButton_Click"
+                    MouseEnter="BrightnessButton_MouseEnter"
+                    MouseLeave="BrightnessButton_MouseLeave">
+                <TextBlock Text="&#xE706;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize17}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Popup x:Name="BrightnessPopup"
+                   PlacementTarget="{Binding ElementName=BrightnessButton}"
+                   Placement="Bottom"
+                   HorizontalOffset="-70"
+                   VerticalOffset="4"
+                   AllowsTransparency="True"
+                   StaysOpen="True"
+                   PopupAnimation="Fade">
+                <Border Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource CardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource PanelRadius}"
+                        Padding="12"
+                        Width="210"
+                        MouseEnter="BrightnessPopup_MouseEnter"
+                        MouseLeave="BrightnessPopup_MouseLeave">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Яркость фона"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Text="{Binding Background.BackgroundBrightnessText}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+                        <Slider Minimum="0"
+                                Maximum="100"
+                                TickFrequency="5"
+                                IsSnapToTickEnabled="True"
+                                IsMoveToPointEnabled="True"
+                                SmallChange="5"
+                                LargeChange="10"
+                                AutomationProperties.Name="Яркость фона"
+                                Value="{Binding Background.BackgroundBrightness, Mode=TwoWay}"
+                                Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <Button x:Name="CoverToggleButton"
+                    Width="36" Height="36"
+                    Padding="0"
+                    Margin="0,0,6,0"
+                    Style="{StaticResource LinkButton}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    AutomationProperties.Name="Скрыть интерфейс"
+                    ToolTip="Скрыть интерфейс"
+                    Click="FocusMode_Click">
+                <Grid Width="18" Height="18">
+                    <Grid x:Name="CoverEyeHideIcon">
+                        <Path Data="M1,9 C4,4.5 7,3 9,3 C11,3 14,4.5 17,9 C14,13.5 11,15 9,15 C7,15 4,13.5 1,9 Z"
+                              Stroke="{DynamicResource MutedBrush}"
+                              StrokeThickness="1.3"
+                              Fill="Transparent" />
+                        <Ellipse Width="4.2" Height="4.2"
+                                 Fill="{DynamicResource MutedBrush}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                        <Path Data="M2,16 L16,2"
+                              Stroke="{DynamicResource MutedBrush}"
+                              StrokeThickness="1.5"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round" />
+                    </Grid>
+                    <Grid x:Name="CoverEyeShowIcon" Visibility="Collapsed">
+                        <Path Data="M1,9 C4,4.5 7,3 9,3 C11,3 14,4.5 17,9 C14,13.5 11,15 9,15 C7,15 4,13.5 1,9 Z"
+                              Stroke="{DynamicResource MutedBrush}"
+                              StrokeThickness="1.3"
+                              Fill="Transparent" />
+                        <Ellipse Width="4.2" Height="4.2"
+                                 Fill="{DynamicResource MutedBrush}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </Button>
+
+            <Button Width="36" Height="36"
+                    Padding="0"
+                    Margin="0,0,6,0"
+                    Style="{StaticResource PlayerIconButton}"
+                    ToolTip="Микс по треку"
+                    Command="{Binding TrackMixCommand}">
+                <TextBlock Text="&#xE8D6;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize16}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button x:Name="BackgroundButton"
+                    Width="36" Height="36"
+                    Padding="0"
+                    Style="{StaticResource LinkButton}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    AutomationProperties.Name="Фон полного плеера"
+                    ToolTip="Фон полного плеера"
+                    Click="Background_Click">
+                <TextBlock Text="&#xE8B9;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize18}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button Width="36" Height="36"
+                    Padding="0"
+                    Margin="6,0,0,0"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="Свернуть"
+                    Click="Minimize_Click">
+                <TextBlock Text="&#xE921;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize14}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button Width="36" Height="36"
+                    Padding="0"
+                    Margin="6,0,0,0"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="Развернуть / восстановить"
+                    Click="Maximize_Click">
+                <TextBlock x:Name="MaximizeGlyph" Text="&#xE922;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize14}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+            <Button Width="36" Height="36"
+                    Padding="0"
+                    Margin="6,0,0,0"
+                    Style="{StaticResource LinkButton}"
+                    ToolTip="Закрыть"
+                    Click="Close_Click">
+                <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize14}"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </Button>
+        </StackPanel>
+
+        <ScrollViewer x:Name="PlayerScroll"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Margin="0,56,0,0"
+                      Panel.ZIndex="4"
+                      PanningMode="VerticalOnly">
+        <Grid x:Name="PlayerContent"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Top"
+              Margin="40,16,40,16"
+              MaxWidth="1100"
+              Opacity="0"
+>
+            <Grid.LayoutTransform>
+                <ScaleTransform x:Name="PlayerScale" ScaleX="1.12" ScaleY="1.12" />
+            </Grid.LayoutTransform>
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="PlayerContentShift" Y="12" />
+            </Grid.RenderTransform>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel x:Name="PlayerHeader"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,14">
+                <Image Source="{Binding CurrentServiceIcon}"
+                       Width="14" Height="14"
+                       Margin="0,0,6,0"
+                       VerticalAlignment="Center"
+                       ToolTip="{Binding CurrentServiceName}"
+                       Visibility="{Binding HasTrack, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="Сейчас играет"
+                           FontSize="{DynamicResource FontSize10}"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource MutedBrush}"
+                           VerticalAlignment="Center" />
+                <TextBlock Text=" / "
+                           FontSize="{DynamicResource FontSize10}"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource MutedBrush}"
+                           VerticalAlignment="Center" />
+                <Button Content="Очередь"
+                        Style="{StaticResource LinkButton}"
+                        Padding="0"
+                        FontSize="{DynamicResource FontSize10}"
+                        FontWeight="Bold"
+                        Foreground="{DynamicResource AccentBrush}"
+                        Click="Queue_Click" />
+            </StackPanel>
+
+            <Grid x:Name="CoverRow"
+                  Grid.Row="1"
+                  HorizontalAlignment="Stretch"
+                  Height="{Binding CoverRowHeight}">
+            <Grid x:Name="CoverSurface"
+                  Visibility="{Binding IsCoverSurfaceVisible, Converter={StaticResource BoolToVis}}"
+                  Width="300" Height="300"
+                  HorizontalAlignment="Center"
+                  Background="Transparent"
+                  MouseEnter="CoverVolume_MouseEnter"
+                  MouseLeave="CoverVolume_MouseLeave"
+                  PreviewMouseWheel="Cover_PreviewMouseWheel"
+                  PreviewMouseLeftButtonDown="CoverVolumeArea_MouseDown"
+                  PreviewMouseMove="CoverVolumeArea_MouseMove"
+                  PreviewMouseLeftButtonUp="CoverVolumeArea_MouseUp"
+                  LostMouseCapture="CoverVolume_LostCapture">
+                <Grid x:Name="CoverLayer">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Opacity" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsLyricsVisible}" Value="True">
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="0" Duration="0:0:0.28" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                    <DataTrigger.ExitActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                 To="1" Duration="0:0:0.28" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.ExitActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                <Border x:Name="SquareCover"
+                        ClipToBounds="True"
+                        Visibility="{Binding Background.IsSquareCover, Converter={StaticResource BoolToVis}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="{Binding Background.CoverCornerRadius}" />
+                            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Background.IsGlassCover}" Value="True">
+                                    <Setter Property="Background" Value="#33101014" />
+                                    <Setter Property="BorderBrush" Value="#66FFFFFF" />
+                                    <Setter Property="BorderThickness" Value="1.5" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Background.IsNeonCover}" Value="True">
+                                    <Setter Property="Background" Value="#0A0A0C" />
+                                    <Setter Property="BorderBrush" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Border.Clip>
+                        <RectangleGeometry Rect="0,0,300,300"
+                                           RadiusX="{Binding Background.CoverClipRadius}"
+                                           RadiusY="{Binding Background.CoverClipRadius}" />
+                    </Border.Clip>
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="#000000" />
+                    </Border.Effect>
+                    <Grid>
+                        <ContentControl Style="{StaticResource ZocLogoMark}" />
+                        <controls:RemoteImage DecodePixelWidth="420"
+                                              SourceUrl="{Binding CoverUrl}"
+                                              Stretch="UniformToFill" />
+                        <Border IsHitTestVisible="False"
+                                Visibility="{Binding Background.IsGlassCover, Converter={StaticResource BoolToVis}}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#33FFFFFF" Offset="0" />
+                                    <GradientStop Color="#00FFFFFF" Offset="0.45" />
+                                    <GradientStop Color="#12FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border IsHitTestVisible="False"
+                                BorderThickness="2"
+                                CornerRadius="0"
+                                Opacity="0.92"
+                                Visibility="{Binding Background.IsNeonCover, Converter={StaticResource BoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Background.IsNeonCover}" Value="True" />
+                                                <Condition Binding="{Binding IsPlaying}" Value="True" />
+                                                <Condition Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <MultiDataTrigger.EnterActions>
+                                                <BeginStoryboard x:Name="NeonSpin">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetProperty="(Border.BorderBrush).(LinearGradientBrush.RelativeTransform).(RotateTransform.Angle)"
+                                                                         From="0" To="360"
+                                                                         Duration="0:0:14" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </MultiDataTrigger.EnterActions>
+                                            <MultiDataTrigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="NeonSpin" />
+                                            </MultiDataTrigger.ExitActions>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{Binding Background.NeonColor1}" Offset="0" />
+                                    <GradientStop Color="{Binding Background.NeonColor2}" Offset="0.5" />
+                                    <GradientStop Color="{Binding Background.NeonColor3}" Offset="1" />
+                                    <LinearGradientBrush.RelativeTransform>
+                                        <RotateTransform x:Name="NeonRotate" CenterX="0.5" CenterY="0.5" />
+                                    </LinearGradientBrush.RelativeTransform>
+                                </LinearGradientBrush>
+                            </Border.BorderBrush>
+                        </Border>
+                        <Button HorizontalAlignment="Left"
+                                VerticalAlignment="Bottom"
+                                Width="44" Height="44"
+                                Padding="0"
+                                Margin="10"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{StaticResource LinkButton}"
+                                Click="Playlist_Click">
+                            <Border Width="36" Height="36"
+                                    CornerRadius="18"
+                                    Background="#A6000000">
+                                <Path Width="16" Height="16"
+                                      Stretch="Uniform"
+                                      Fill="White"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Data="M 11,4 L 13,4 L 13,11 L 20,11 L 20,13 L 13,13 L 13,20 L 11,20 L 11,13 L 4,13 L 4,11 L 11,11 Z" />
+                            </Border>
+                        </Button>
+                        <Button HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Width="44" Height="44"
+                                Padding="0"
+                                Margin="10"
+                                HorizontalContentAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding ToggleFavoriteCommand}">
+                            <Border Width="36" Height="36"
+                                    CornerRadius="18"
+                                    Background="#A6000000">
+                                <Path Width="17" Height="17"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Data="M 12,21 C 12,21 2,14.5 2,8.5 C 2,5.5 4.5,3 7.5,3 C 9.6,3 11.2,4.2 12,5.8 C 12.8,4.2 14.4,3 16.5,3 C 19.5,3 22,5.5 22,8.5 C 22,14.5 12,21 12,21 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path">
+                                            <Setter Property="Fill" Value="White" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                    <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                            </Border>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Grid x:Name="VinylDisc"
+                      Width="300" Height="300"
+                      RenderTransformOrigin="0.5,0.5"
+                      Visibility="{Binding Background.IsVinyl, Converter={StaticResource BoolToVis}}">
+                    <Grid.RenderTransform>
+                        <RotateTransform x:Name="VinylRotate" />
+                    </Grid.RenderTransform>
+                    <Grid.Effect>
+                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="#000000" />
+                    </Grid.Effect>
+
+                    <Ellipse>
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#FF1B1B22" Offset="0" />
+                                <GradientStop Color="#FF0B0B0F" Offset="0.55" />
+                                <GradientStop Color="#FF050507" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Margin="10" Stroke="#20FFFFFF" StrokeThickness="1" />
+                    <Ellipse Margin="22" Stroke="#14FFFFFF" StrokeThickness="1" />
+                    <Ellipse Margin="34" Stroke="#18FFFFFF" StrokeThickness="1" />
+                    <Ellipse Margin="46" Stroke="#12FFFFFF" StrokeThickness="1" />
+                    <Ellipse Margin="58" Stroke="#16FFFFFF" StrokeThickness="1" />
+                    <Ellipse Margin="70" Stroke="#10FFFFFF" StrokeThickness="1" />
+                    <Ellipse Opacity="0.22">
+                        <Ellipse.Fill>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                <GradientStop Color="#55FFFFFF" Offset="0.45" />
+                                <GradientStop Color="#00FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+
+                    <Ellipse Width="176" Height="176"
+                             Fill="{DynamicResource SoftBrush}"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                    <Grid Width="176" Height="176"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+                        <Grid.Clip>
+                            <EllipseGeometry Center="88,88" RadiusX="88" RadiusY="88" />
+                        </Grid.Clip>
+                        <ContentControl Style="{StaticResource ZocLogoMark}" />
+                        <controls:RemoteImage DecodePixelWidth="420"
+                                              SourceUrl="{Binding CoverUrl}"
+                                              Stretch="UniformToFill" />
+                    </Grid>
+                    <Ellipse Width="176" Height="176"
+                             Stroke="#33FFFFFF"
+                             StrokeThickness="1"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                    <Ellipse Width="12" Height="12"
+                             Fill="#FF050508"
+                             Stroke="#66FFFFFF"
+                             StrokeThickness="1"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Grid>
+
+                <Border x:Name="VolumeOverlay"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,14,0"
+                        Padding="6,8"
+                        Background="#B3000000"
+                        BorderBrush="#22FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Cursor="SizeNS"
+                        IsHitTestVisible="False"
+                        Opacity="0"
+                        Panel.ZIndex="10"
+                        ToolTip="Громкость">
+                    <controls:DotVolumeMeter Width="14"
+                                             Height="150"
+                                             Value="{Binding Volume}"
+                                             DotCount="16" />
+                </Border>
+                </Grid>
+            </Grid>
+
+                <Grid x:Name="LyricsLayer"
+                      Background="Transparent"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Visibility="{Binding IsLyricsVisible, Converter={StaticResource BoolToVis}}"
+                      IsVisibleChanged="LyricsLayer_IsVisibleChanged"
+                      Panel.ZIndex="40">
+                    <ScrollViewer x:Name="LyricsScroll"
+                                  Background="{x:Null}"
+                                  Visibility="{Binding HasLyricsLines, Converter={StaticResource BoolToVis}}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Hidden"
+                                  PanningMode="VerticalOnly"
+                                  Focusable="False"
+                                  PreviewMouseWheel="LyricsScroll_PreviewMouseWheel"
+                                  PreviewMouseDown="LyricsScroll_PreviewMouseDown">
+                        <ScrollViewer.OpacityMask>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#00FFFFFF" Offset="0" />
+                                <GradientStop Color="#FFFFFFFF" Offset="0.20" />
+                                <GradientStop Color="#FFFFFFFF" Offset="0.80" />
+                                <GradientStop Color="#00FFFFFF" Offset="1" />
+                            </LinearGradientBrush>
+                        </ScrollViewer.OpacityMask>
+                        <ItemsControl x:Name="LyricsList"
+                                      ItemsSource="{Binding LyricsLines}"
+                                      Background="Transparent"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="{Binding DataContext.LyricsListMargin, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource LinkButton}"
+                                            Padding="{Binding DataContext.LyricsLinePadding, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            Command="{Binding DataContext.SeekLyricCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}">
+                                        <Grid HorizontalAlignment="Stretch">
+                                            <TextBlock Text="{Binding Text}"
+                                                       TextWrapping="Wrap"
+                                                       TextAlignment="Center"
+                                                       HorizontalAlignment="Stretch"
+                                                       MaxWidth="{Binding ViewportWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}, Converter={StaticResource ScaledTextWidth}}"
+                                                       Margin="20,0"
+                                                       FontFamily="{Binding DataContext.LyricsFontFamily, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       FontSize="{Binding DataContext.LyricsFontSize, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                <TextBlock.RenderTransform>
+                                                    <ScaleTransform ScaleX="1" ScaleY="1" />
+                                                </TextBlock.RenderTransform>
+                                                <TextBlock.RenderTransformOrigin>0.5,0.5</TextBlock.RenderTransformOrigin>
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                        <Setter Property="Opacity" Value="0.62" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                <Setter Property="Foreground" Value="White" />
+                                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                                <Setter Property="Opacity" Value="1" />
+                                                                <DataTrigger.EnterActions>
+                                                                    <BeginStoryboard>
+                                                                        <Storyboard>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                             From="0.62"
+                                                                                             To="1"
+                                                                                             Duration="0:0:0.16">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                             To="1.24"
+                                                                                             Duration="0:0:0.18">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                             To="1.24"
+                                                                                             Duration="0:0:0.18">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </DataTrigger.EnterActions>
+                                                                <DataTrigger.ExitActions>
+                                                                    <BeginStoryboard>
+                                                                        <Storyboard>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                             To="0.62"
+                                                                                             Duration="0:0:0.22">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                                                             To="1"
+                                                                                             Duration="0:0:0.22">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                                                             To="1"
+                                                                                             Duration="0:0:0.22">
+                                                                                <DoubleAnimation.EasingFunction>
+                                                                                    <CubicEase EasingMode="EaseOut" />
+                                                                                </DoubleAnimation.EasingFunction>
+                                                                            </DoubleAnimation>
+                                                                        </Storyboard>
+                                                                    </BeginStoryboard>
+                                                                </DataTrigger.ExitActions>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <ScrollViewer HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto"
+                                  MaxWidth="760"
+                                  MaxHeight="430"
+                                  Background="{x:Null}"
+                                  Visibility="{Binding HasLyricsLines, Converter={StaticResource InverseBoolToVis}}">
+                        <TextBlock Text="{Binding LyricsText}"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="720"
+                                   Margin="18,0"
+                                   FontFamily="{Binding LyricsFontFamily}"
+                                   FontSize="{Binding LyricsFontSize}"
+                                   LineHeight="{Binding LyricsPlainLineHeight}"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+                        <Grid x:Name="TrackInfoRow"
+                              Grid.Row="2"
+                              Margin="0,18,0,0"
+                              MaxWidth="720"
+                              HorizontalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        Width="44" Height="44"
+                        Padding="0"
+                        Margin="0,0,8,0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Style="{StaticResource LinkButton}"
+                        Click="Playlist_Click"
+                        Visibility="{Binding Background.IsVinyl, Converter={StaticResource BoolToVis}}">
+                    <Border Width="36" Height="36"
+                            CornerRadius="18"
+                            Background="#A6000000">
+                        <Path Width="16" Height="16"
+                              Stretch="Uniform"
+                              Fill="White"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Data="M 11,4 L 13,4 L 13,11 L 20,11 L 20,13 L 13,13 L 13,20 L 11,20 L 11,13 L 4,13 L 4,11 L 11,11 Z" />
+                    </Border>
+                </Button>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}"
+                               FontSize="{DynamicResource FontSize24}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="600" />
+                    <TextBlock Text="{Binding Artist}"
+                               FontSize="{DynamicResource FontSize14}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               TextAlignment="Center"
+                               Margin="0,4,0,0"
+                               TextWrapping="Wrap"
+                               MaxWidth="600" />
+                </StackPanel>
+
+                <Button Grid.Column="2"
+                        Width="44" Height="44"
+                        Padding="0"
+                        Margin="8,0,0,0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Style="{StaticResource LinkButton}"
+                        Command="{Binding ToggleFavoriteCommand}"
+                        Visibility="{Binding Background.IsVinyl, Converter={StaticResource BoolToVis}}">
+                    <Border Width="36" Height="36"
+                            CornerRadius="18"
+                            Background="#A6000000">
+                        <Path Width="17" Height="17"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Data="M 12,21 C 12,21 2,14.5 2,8.5 C 2,5.5 4.5,3 7.5,3 C 9.6,3 11.2,4.2 12,5.8 C 12.8,4.2 14.4,3 16.5,3 C 19.5,3 22,5.5 22,8.5 C 22,14.5 12,21 12,21 Z">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Fill" Value="White" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Border>
+                </Button>
+            </Grid>
+
+            <StackPanel x:Name="ProgressRow" Grid.Row="3" Margin="0,20,0,0" MaxWidth="680" HorizontalAlignment="Stretch">
+                <Border Background="Transparent"
+                        BorderThickness="0"
+                        CornerRadius="18"
+                        Padding="12,7,12,5">
+                    <Grid x:Name="ProgressHost"
+                          Height="108"
+                          Background="Transparent"
+                          PreviewMouseLeftButtonDown="Waveform_SeekStart"
+                          PreviewMouseLeftButtonUp="Waveform_SeekEnd"
+                          LostMouseCapture="ProgressHost_LostMouseCapture">
+                        <controls:AudioWaveform VerticalAlignment="Stretch"
+                                                Value="{Binding PositionSeconds, Mode=TwoWay}"
+                                                Maximum="{Binding ProgressMax}"
+                                                IsPlaying="{Binding IsPlaying}"
+                                                BassLevel="{Binding BassLevel}"
+                                                MidLevel="{Binding MidLevel}"
+                                                HighLevel="{Binding HighLevel}"
+                                                VolumeLevel="{Binding VolumeFactor}"
+                                                Visibility="{Binding Background.IsProgressBars, Converter={StaticResource BoolToVis}}" />
+                        <controls:SpectrumSeekBar Value="{Binding PositionSeconds, Mode=TwoWay}"
+                                                  Maximum="{Binding ProgressMax}"
+                                                  IsPlaying="{Binding IsPlaying}"
+                                                  Bands="{Binding SpectrumBands}"
+                                                  VolumeLevel="{Binding VolumeFactor}"
+                                                  Visibility="{Binding Background.IsProgressSpectrum, Converter={StaticResource BoolToVis}}" />
+                        <controls:WaveSeekBar Value="{Binding PositionSeconds, Mode=TwoWay}"
+                                              Maximum="{Binding ProgressMax}"
+                                              IsPlaying="{Binding IsPlaying}"
+                                              Bands="{Binding SpectrumBands}"
+                                              VolumeLevel="{Binding VolumeFactor}"
+                                              Visibility="{Binding Background.IsProgressWave, Converter={StaticResource BoolToVis}}" />
+                        <controls:MinimalSeekBar Height="40"
+                                                 VerticalAlignment="Center"
+                                                 Value="{Binding PositionSeconds, Mode=TwoWay}"
+                                                 Maximum="{Binding ProgressMax}"
+                                                 IsPlaying="{Binding IsPlaying}"
+                                                 Visibility="{Binding Background.IsProgressMinimal, Converter={StaticResource BoolToVis}}" />
+                        <controls:SnakeSeekBar Height="40"
+                                               VerticalAlignment="Center"
+                                               Value="{Binding PositionSeconds, Mode=TwoWay}"
+                                               Maximum="{Binding ProgressMax}"
+                                               IsPlaying="{Binding IsPlaying}"
+                                               Visibility="{Binding Background.IsProgressSnake, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </Border>
+                <Grid Margin="2,4,2,0">
+                    <TextBlock Text="{Binding PositionText}"
+                               FontSize="{DynamicResource FontSize11}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding DurationText}"
+                               FontSize="{DynamicResource FontSize11}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               HorizontalAlignment="Right" />
+                </Grid>
+            </StackPanel>
+
+            <StackPanel x:Name="TransportRow"
+                        Grid.Row="4"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,16,0,0">
+                <Button Style="{StaticResource PlayerIconButton}" Width="40" Height="40" Padding="0"
+                        Margin="0,0,8,0"
+                        Command="{Binding ToggleShuffleCommand}">
+                    <TextBlock Text="⇄" FontSize="{DynamicResource FontSize19}" FontFamily="{DynamicResource AppFont}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Shuffle}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Button>
+                <Button Style="{StaticResource PlayerIconButton}" Width="40" Height="40" Padding="0"
+                        Margin="0,0,8,0"
+                        Command="{Binding PreviousCommand}">
+                    <TextBlock Text="&#xE892;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize18}"
+                               Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Width="56" Height="56" Padding="0" Margin="0,0,8,0"
+                        Style="{StaticResource PlayerPlayButton}"
+                        Command="{Binding TogglePlayCommand}">
+                    <TextBlock Text="{Binding PlayGlyph}"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize24}"
+                               Foreground="{DynamicResource OnAccentBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Button>
+                <Button Style="{StaticResource PlayerIconButton}" Width="40" Height="40" Padding="0"
+                        Margin="0,0,8,0"
+                        Command="{Binding NextCommand}">
+                    <TextBlock Text="&#xE893;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize18}"
+                               Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Style="{StaticResource PlayerIconButton}" Width="40" Height="40" Padding="0"
+                        Command="{Binding ToggleRepeatCommand}">
+                    <TextBlock Text="↻" FontSize="{DynamicResource FontSize20}" FontFamily="{DynamicResource AppFont}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Repeat}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Button>
+            </StackPanel>
+
+            <controls:SpeedControl x:Name="SpeedRow"
+                                   Grid.Row="5"
+                                   Margin="0,16,0,0"
+                                   IconSize="40"
+                                   GlyphSize="20"
+                                   HorizontalAlignment="Center" />
+
+        </Grid>
+        </ScrollViewer>
+
+        <Grid x:Name="FocusLyricsLayer"
+              Background="#40000000"
+              Visibility="Collapsed"
+              Opacity="0"
+              Panel.ZIndex="12">
+            <Grid Margin="0,30,0,30">
+            <ScrollViewer x:Name="FocusLyricsScroll"
+                          Background="{x:Null}"
+                          Visibility="{Binding HasLyricsLines, Converter={StaticResource BoolToVis}}"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Hidden"
+                          Focusable="False">
+                <ScrollViewer.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00FFFFFF" Offset="0" />
+                        <GradientStop Color="#FFFFFFFF" Offset="0.16" />
+                        <GradientStop Color="#FFFFFFFF" Offset="0.84" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </ScrollViewer.OpacityMask>
+                <ItemsControl x:Name="FocusLyricsList"
+                              ItemsSource="{Binding LyricsLines}"
+                              Background="Transparent"
+                              HorizontalAlignment="Stretch"
+                              ItemTemplate="{StaticResource FocusLyricLineTemplate}" />
+            </ScrollViewer>
+            <ScrollViewer HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          HorizontalScrollBarVisibility="Disabled"
+                          VerticalScrollBarVisibility="Auto"
+                          MaxWidth="900"
+                          MaxHeight="520"
+                          Background="{x:Null}"
+                          Visibility="{Binding HasLyricsLines, Converter={StaticResource InverseBoolToVis}}">
+                <TextBlock Text="{Binding LyricsText}"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="860"
+                           Margin="18,0"
+                           FontFamily="{Binding LyricsFontFamily}"
+                           FontSize="{Binding LyricsFontSize}"
+                           LineHeight="{Binding LyricsPlainLineHeight}"
+                           LineStackingStrategy="BlockLineHeight"
+                           Foreground="{DynamicResource MutedBrush}" />
+            </ScrollViewer>
+            </Grid>
+        </Grid>
+
+
+
+        <Border x:Name="QueuePanel"
+                Width="330"
+                Margin="0,72,18,72"
+                Padding="14"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource PanelRadius}"
+                Visibility="Collapsed"
+                Opacity="0"
+                Panel.ZIndex="5">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.35" Color="#000000" />
+            </Border.Effect>
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="QueuePanelShift" X="360" />
+            </Border.RenderTransform>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,10">
+                    <TextBlock Text="Очередь"
+                               FontSize="{DynamicResource FontSize16}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextBrush}"
+                               VerticalAlignment="Center" />
+                    <Button Width="28" Height="28"
+                            Padding="0"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource LinkButton}"
+                            ToolTip="Закрыть очередь"
+                            Click="Queue_Click">
+                        <TextBlock Text="&#xE8BB;"
+                                   FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize12}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                </Grid>
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Queue}"
+                         Style="{StaticResource StrategyList}"
+                         MouseLeftButtonUp="QueueList_MouseLeftButtonUp"
+                         PreviewKeyDown="QueueList_KeyDown">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="2,2">
+                                <Grid.Triggers>
+                                    <EventTrigger RoutedEvent="MouseEnter">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="PlayOverlay"
+                                                                 Storyboard.TargetProperty="Opacity"
+                                                                 To="1"
+                                                                 Duration="0:0:0.12" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                    <EventTrigger RoutedEvent="MouseLeave">
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetName="PlayOverlay"
+                                                                 Storyboard.TargetProperty="Opacity"
+                                                                 To="0"
+                                                                 Duration="0:0:0.12" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Grid.Triggers>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Background" Value="Transparent" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Width="36" Height="36"
+                                        Padding="0"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Style="{StaticResource LinkButton}"
+                                        Command="{Binding DataContext.PlayQueueItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}">
+                                    <Border Width="36" Height="36"
+                                            MaxWidth="36" MaxHeight="36"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            CornerRadius="{DynamicResource SmallRadius}"
+                                            Background="{DynamicResource SoftBrush}"
+                                            BorderBrush="{DynamicResource LineBrush}"
+                                            BorderThickness="1"
+                                            ClipToBounds="True">
+                                        <Grid Width="36" Height="36">
+                                            <ContentControl Style="{StaticResource ZocLogoMark}" />
+                                            <controls:RemoteImage SourceUrl="{Binding ThumbUrl}"
+                                                                  Stretch="UniformToFill" />
+                                            <Grid x:Name="PlayOverlay" Opacity="0">
+                                                <Border Background="#99000000" />
+                                                <TextBlock Text="&#xE768;"
+                                                           FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize13}"
+                                                           Foreground="White"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                                <StackPanel Grid.Column="1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayTitle}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource QueueArtistsTemplate}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DurationText}"
+                                               FontSize="{DynamicResource FontSize10_5}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="6,0,4,0" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Button Style="{StaticResource TrackActionButton}"
+                                                ToolTip="Добавить в плейлист"
+                                                Command="{Binding DataContext.Owner.AddToPlaylistCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize11}" Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                        <Button Style="{StaticResource TrackActionButton}"
+                                                ToolTip="В любимые / убрать"
+                                                Command="{Binding DataContext.Owner.ToggleTrackFavoriteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xEB51;" FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize11}" Foreground="{DynamicResource AccentBrush}" />
+                                        </Button>
+                                        <Button Style="{StaticResource TrackActionButton}"
+                                                ToolTip="Открыть альбом"
+                                                Visibility="{Binding DataContext.Owner.IsVkService, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
+                                                Command="{Binding DataContext.Owner.OpenAlbumCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE93C;" FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize11}" Foreground="{DynamicResource MutedBrush}" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="1"
+                           Text="Очередь пуста."
+                           Style="{StaticResource Caption}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasQueue, Converter={StaticResource InverseBoolToVis}}" />
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
+
+

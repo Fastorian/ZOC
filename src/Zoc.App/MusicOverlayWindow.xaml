@@ -1,0 +1,397 @@
+﻿<Window x:Class="Zoc.App.MusicOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Zoc.App.Controls"
+        Width="400"
+        MinWidth="360"
+        MinHeight="168"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        FontFamily="{DynamicResource AppFont}"
+        Foreground="{DynamicResource TextBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewMouseWheel="Window_PreviewMouseWheel"
+        PreviewMouseLeftButtonDown="Window_PreviewMouseLeftButtonDown">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid>
+    <Border x:Name="Shell"
+            Margin="10"
+            Padding="12"
+            Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource PanelRadius}"
+            Opacity="0"
+            MouseEnter="Shell_MouseEnter"
+            MouseLeave="Shell_MouseLeave"
+            MouseMove="Shell_MouseMove">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.45" Color="#000000" />
+        </Border.Effect>
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="ShellShift" Y="-12" />
+        </Border.RenderTransform>
+        <Grid x:Name="NormalContent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="46" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="OverlayCoverSurface"
+                        Width="46" Height="46"
+                        VerticalAlignment="Center"
+                        CornerRadius="{DynamicResource SmallRadius}"
+                        Background="{DynamicResource SoftBrush}"
+                        BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="1"
+                        ClipToBounds="True">
+                    <Grid>
+                        <ContentControl Style="{StaticResource ZocLogoMark}" />
+                        <controls:RemoteImage SourceUrl="{Binding Player.CoverUrl}" DecodePixelWidth="128" Stretch="UniformToFill" />
+
+                    </Grid>
+                </Border>
+                <Grid Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Player.Title}" FontSize="{DynamicResource FontSize13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
+                        <Button Style="{StaticResource PlayerArtistLink}"
+                                HorizontalAlignment="Left"
+                                ToolTip="Перейти к исполнителю"
+                                AutomationProperties.Name="{Binding Player.Artist, StringFormat=Перейти к исполнителю: {0}}"
+                                Click="Artist_Click">
+                            <TextBlock Text="{Binding Player.Artist}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Button>
+                    </StackPanel>
+                    <Image Grid.Column="1"
+                           Source="{Binding Player.CurrentServiceIcon}"
+                           Width="14" Height="14"
+                           Margin="8,0,0,0"
+                           VerticalAlignment="Center"
+                           ToolTip="{Binding Player.CurrentServiceName}"
+                           Visibility="{Binding Player.HasTrack, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource PlayerIconButton}" Width="30" Height="30" Padding="0"
+                            Margin="0,0,4,0"
+                            ToolTip="Микс по треку"
+                            Command="{Binding Player.TrackMixCommand}">
+                        <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize14}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="30" Height="30" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.ToggleFavoriteCommand}">
+                        <TextBlock Text="{Binding Player.FavoriteGlyph}" FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize14}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Player.IsFavorite}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="30" Height="30" Padding="0"
+                            Margin="0,0,4,0" Click="Playlist_Click">
+                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize14}"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="28" Height="28" Padding="0"
+                            Margin="4,0,0,0" Click="Hide_Click" ToolTip="Скрыть оверлей">
+                        <TextBlock Text="&#xE8BB;"
+                                   FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize12}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="42" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Player.PositionText}" FontSize="{DynamicResource FontSize10}"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Bottom" />
+                <Grid Grid.Column="1" Margin="4,0"
+                      MinHeight="32" VerticalAlignment="Stretch"
+                      PreviewMouseLeftButtonDown="Waveform_SeekStart"
+                      PreviewMouseLeftButtonUp="Waveform_SeekEnd"
+                      LostMouseCapture="Waveform_LostMouseCapture">
+                    <controls:AudioWaveform Value="{Binding Player.PositionSeconds, Mode=TwoWay}"
+                                            Maximum="{Binding Player.ProgressMax}"
+                                            IsPlaying="{Binding Player.IsPlaying}"
+                                            BassLevel="{Binding Player.BassLevel}"
+                                            MidLevel="{Binding Player.MidLevel}"
+                                            HighLevel="{Binding Player.HighLevel}"
+                                            VolumeLevel="{Binding Player.VolumeFactor}"
+                                            Visibility="{Binding Player.Background.IsPlayerProgressBars, Converter={StaticResource BoolToVis}}" />
+                    <controls:SpectrumSeekBar Value="{Binding Player.PositionSeconds, Mode=TwoWay}"
+                                              Maximum="{Binding Player.ProgressMax}"
+                                              IsPlaying="{Binding Player.IsPlaying}"
+                                              Bands="{Binding Player.SpectrumBands}"
+                                              VolumeLevel="{Binding Player.VolumeFactor}"
+                                              Visibility="{Binding Player.Background.IsPlayerProgressSpectrum, Converter={StaticResource BoolToVis}}" />
+                    <controls:WaveSeekBar Height="32"
+                                          VerticalAlignment="Center"
+                                          Value="{Binding Player.PositionSeconds, Mode=TwoWay}"
+                                          Maximum="{Binding Player.ProgressMax}"
+                                          IsPlaying="{Binding Player.IsPlaying}"
+                                          Bands="{Binding Player.SpectrumBands}"
+                                          VolumeLevel="{Binding Player.VolumeFactor}"
+                                          Visibility="{Binding Player.Background.IsPlayerProgressWave, Converter={StaticResource BoolToVis}}" />
+                    <controls:MinimalSeekBar Value="{Binding Player.PositionSeconds, Mode=TwoWay}"
+                                             Maximum="{Binding Player.ProgressMax}"
+                                             IsPlaying="{Binding Player.IsPlaying}"
+                                             Visibility="{Binding Player.Background.IsPlayerProgressMinimal, Converter={StaticResource BoolToVis}}" />
+                    <controls:SnakeSeekBar Value="{Binding Player.PositionSeconds, Mode=TwoWay}"
+                                           Maximum="{Binding Player.ProgressMax}"
+                                           IsPlaying="{Binding Player.IsPlaying}"
+                                           Visibility="{Binding Player.Background.IsPlayerProgressSnake, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+                <TextBlock Grid.Column="2" Text="{Binding Player.DurationText}" FontSize="{DynamicResource FontSize10}"
+                           Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Bottom"
+                           HorizontalAlignment="Right" />
+            </Grid>
+
+            <Grid Grid.Row="2" Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource PlayerIconButton}" Width="28" Height="28" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.ToggleShuffleCommand}">
+                        <TextBlock Text="{Binding Player.ShuffleGlyph}" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize15}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Player.Shuffle}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="30" Height="30" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.PreviousCommand}">
+                        <TextBlock Text="&#xE892;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize13}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource PlayerPlayButton}" Width="40" Height="40" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.TogglePlayCommand}">
+                        <TextBlock Text="{Binding Player.PlayGlyph}" FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize18}" Foreground="{DynamicResource OnAccentBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="30" Height="30" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.NextCommand}">
+                        <TextBlock Text="&#xE893;" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize13}"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource PlayerIconButton}" Width="28" Height="28" Padding="0"
+                            Margin="0,0,4,0"
+                            Command="{Binding Player.ToggleRepeatCommand}">
+                        <TextBlock Text="{Binding Player.RepeatGlyph}" FontFamily="{StaticResource GlyphFont}" FontSize="{DynamicResource FontSize15}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Player.Repeat}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <controls:SpeedControl DataContext="{Binding Player}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE767;"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize12}"
+                               Foreground="{DynamicResource MutedBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,4,0" />
+                    <Border Width="84"
+                            Height="14"
+                            Tag="Slider"
+                            Background="Transparent"
+                            Cursor="Hand"
+                            VerticalAlignment="Center"
+                            MouseLeftButtonDown="OverlayVolume_MouseDown"
+                            MouseMove="OverlayVolume_MouseMove"
+                            MouseLeftButtonUp="OverlayVolume_MouseUp">
+                        <controls:HorizontalDotVolume Width="84"
+                                                      Height="14"
+                                                      Value="{Binding Player.Volume, Mode=TwoWay}"
+                                                      DotCount="20"
+                                                      VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+
+    <Border x:Name="CompactShell"
+            Margin="10"
+            Padding="10"
+            Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource PanelRadius}"
+            Visibility="Collapsed"
+            MouseEnter="CompactShell_MouseEnter"
+            Panel.ZIndex="30">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="20" ShadowDepth="5" Opacity="0.4" Color="#000000" />
+        </Border.Effect>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Width="42" Height="42"
+                    CornerRadius="{DynamicResource SmallRadius}"
+                    Background="{DynamicResource SoftBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1"
+                    ClipToBounds="True">
+                <Grid>
+                    <ContentControl Style="{StaticResource ZocLogoMark}" />
+                    <controls:RemoteImage SourceUrl="{Binding Player.CoverUrl}"
+                                          DecodePixelWidth="96"
+                                          Stretch="UniformToFill" />
+                </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Player.Title}"
+                           FontSize="{DynamicResource FontSize12_5}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Style="{StaticResource PlayerArtistLink}"
+                        HorizontalAlignment="Left"
+                        ToolTip="Перейти к исполнителю"
+                        AutomationProperties.Name="{Binding Player.Artist, StringFormat=Перейти к исполнителю: {0}}"
+                        Click="Artist_Click">
+                    <TextBlock Text="{Binding Player.Artist}"
+                               FontSize="{DynamicResource FontSize10_5}"
+                               TextTrimming="CharacterEllipsis" />
+                </Button>
+            </StackPanel>
+            <controls:AudioWaveform Grid.Column="2"
+                                    Width="84"
+                                    Height="24"
+                                    IsHitTestVisible="False"
+                                    Value="{Binding Player.PositionSeconds}"
+                                    Maximum="{Binding Player.ProgressMax}"
+                                    IsPlaying="{Binding Player.IsPlaying}"
+                                    BassLevel="{Binding Player.BassLevel}"
+                                    MidLevel="{Binding Player.MidLevel}"
+                                    HighLevel="{Binding Player.HighLevel}"
+                                    VolumeLevel="{Binding Player.VolumeFactor}" />
+        </Grid>
+    </Border>
+
+
+    <Popup x:Name="PlaylistPopup" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" Placement="Top">
+        <Border Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource SmallRadius}"
+                Padding="6" Margin="6" MinWidth="220" MaxHeight="240">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Playlists}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource GhostButton}" Padding="9,5" Margin="0,1"
+                                    HorizontalContentAlignment="Stretch" Click="PlaylistItem_Click">
+                                <Grid>
+                                    <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize11_5}" HorizontalAlignment="Left"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Count}" FontSize="{DynamicResource FontSize10}"
+                                               Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"
+                                               Margin="8,0,0,0" />
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Popup>
+
+        <Border x:Name="ResizeLeft" Tag="L" Width="6" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                Background="Transparent" Cursor="SizeWE" Panel.ZIndex="50"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeRight" Tag="R" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                Background="Transparent" Cursor="SizeWE" Panel.ZIndex="50"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeTop" Tag="T" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                Background="Transparent" Cursor="SizeNS" Panel.ZIndex="50"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeBottom" Tag="B" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
+                Background="Transparent" Cursor="SizeNS" Panel.ZIndex="50"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeTopLeft" Tag="TL" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Background="Transparent" Cursor="SizeNWSE" Panel.ZIndex="51"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeTopRight" Tag="TR" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Background="Transparent" Cursor="SizeNESW" Panel.ZIndex="51"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeBottomLeft" Tag="BL" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Background="Transparent" Cursor="SizeNESW" Panel.ZIndex="51"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+        <Border x:Name="ResizeBottomRight" Tag="BR" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Background="Transparent" Cursor="SizeNWSE" Panel.ZIndex="51"
+                MouseLeftButtonDown="Resize_MouseDown" MouseMove="Resize_MouseMove"
+                MouseLeftButtonUp="Resize_MouseUp" LostMouseCapture="Resize_LostCapture" />
+    </Grid>
+</Window>
+

@@ -1,0 +1,225 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+
+namespace Zoc.Core;
+
+public static class SettingsStore
+{
+    private static readonly string[] Themes = ["sweetch", "light", "cream", "creamdark", "dark", "mimose", "auto", "custom"];
+    private static readonly string[] Accents = ["crimson", "violet", "blue", "green", "rose", "orange"];
+    private static readonly int[] Scales = [75, 90, 100, 110, 125];
+
+    public static JsonSerializerOptions JsonOptions { get; } = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    public static AppSettings Load()
+    {
+        try
+        {
+            AppPaths.EnsureDirs();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Папка может быть защищена — не мешаем запуску.
+        }
+
+        var settings = new AppSettings();
+
+        try
+        {
+            if (File.Exists(AppPaths.SettingsFile))
+            {
+                var text = File.ReadAllText(AppPaths.SettingsFile, Encoding.UTF8);
+                var loaded = JsonSerializer.Deserialize<AppSettings>(text, JsonOptions);
+                if (loaded is not null)
+                {
+                    settings = loaded;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            // Битый файл — остаёмся на значениях по умолчанию, но
+            // сохраняем копию, чтобы не потерять данные молча.
+            try
+            {
+                var backup = AppPaths.SettingsFile + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                File.Copy(AppPaths.SettingsFile, backup, overwrite: true);
+            }
+            catch (Exception)
+            {
+                // Файл недоступен — копию сделать нельзя.
+            }
+        }
+
+        var configured = (settings.ZapretDir ?? string.Empty).Trim();
+        var configuredValid = configured.Length > 0 && AppPaths.IsZapretDir(configured);
+        var installedStrategy = AppPaths.DetectInstalledStrategyName();
+        var configuredHasInstalled = configuredValid
+                                     && (string.IsNullOrEmpty(installedStrategy)
+                                         || AppPaths.HasStrategy(configured, installedStrategy));
+
+        if (configuredHasInstalled)
+        {
+            settings.ZapretDir = Path.GetFullPath(configured);
+        }
+        else
+        {
+            var serviceDir = AppPaths.DetectServiceZapretDir();
+            var detected = AppPaths.DetectZapretDir();
+            settings.ZapretDir = serviceDir ?? detected ?? configured;
+        }
+
+        settings.Timeout = Math.Clamp(settings.Timeout, 3, 30);
+
+        if (Array.IndexOf(Themes, settings.Theme) < 0)
+        {
+            settings.Theme = "sweetch";
+        }
+
+        settings.CustomBase = string.Equals(settings.CustomBase, "light", StringComparison.OrdinalIgnoreCase)
+            ? "light"
+            : "dark";
+        settings.CustomBackground = NormalizeHex(settings.CustomBackground, "#141218");
+        settings.CustomSurface = NormalizeHex(settings.CustomSurface, string.Empty);
+        settings.CustomAccentColor = NormalizeHex(settings.CustomAccentColor, "#E0705B");
+        settings.CustomTextScale = Math.Clamp(settings.CustomTextScale, 75, 150);
+        settings.CustomRadius = Math.Clamp(settings.CustomRadius, 0, 24);
+        settings.CustomFont ??= string.Empty;
+        settings.ThemeFonts ??= new();
+        settings.ThemeFontSizes ??= new();
+        settings.VkOAuthProtected ??= string.Empty;
+        settings.VkOAuthSavedAt ??= string.Empty;
+        settings.HiddenNavItems ??= new();
+        settings.NavOrder ??= new();
+        settings.GameModeSession ??= new();
+        settings.GameLibrary ??= new();
+        settings.CoopDefaultMods ??= new();
+        settings.CustomGames ??= new();
+        settings.CustomLauncherGames ??= new();
+        settings.CustomServices ??= new();
+        settings.HiddenServices ??= new();
+        settings.HiddenGames ??= new();
+        settings.GameOverrides ??= new();
+        settings.GameProfiles ??= new();
+        settings.Converter ??= new ConverterSettings();
+        settings.Converter.Normalize();
+
+        settings.GameModes ??= new();
+        settings.GameCustomServices ??= new();
+        settings.GameServiceOverrides ??= new();
+        settings.GameHiddenServices ??= new();
+        settings.OptStrategies ??= new();
+        settings.PaletteFavorites ??= new();
+        settings.PaletteHistory ??= new();
+        settings.DnsCustomPresets ??= new();
+        settings.HostsServiceOverrides ??= new();
+        settings.HostsHiddenServices ??= new();
+        settings.NowPlayingBackgroundImages ??= new();
+        settings.Extra ??= new();
+
+        var quality = (settings.NowPlayingBackgroundQuality ?? string.Empty)
+            .Trim()
+            .ToLowerInvariant();
+        settings.NowPlayingBackgroundQuality =
+            quality is "high" or "medium" or "low" ? quality : "high";
+        settings.NowPlayingBackgroundFps = Math.Clamp(
+            (int)Math.Round(settings.NowPlayingBackgroundFps / 5.0) * 5,
+            10,
+            60);
+        settings.NowPlayingBackgroundEffects = Math.Clamp(
+            (int)Math.Round(settings.NowPlayingBackgroundEffects / 10.0) * 10,
+            0,
+            100);
+        settings.NowPlayingBackgroundBrightness = Math.Clamp(
+            settings.NowPlayingBackgroundBrightness,
+            0,
+            100);
+
+        if (Array.IndexOf(Accents, settings.ThemeAccent) < 0)
+        {
+            settings.ThemeAccent = "crimson";
+        }
+
+        if (Array.IndexOf(Scales, settings.UiScale) < 0)
+        {
+            settings.UiScale = 100;
+        }
+
+        if (settings.GameModeDetection is not ("off" or "ask" or "auto"))
+        {
+            settings.GameModeDetection = "ask";
+        }
+
+        settings.GameModeStrategy = (settings.GameModeStrategy ?? string.Empty).Trim();
+        settings.GameModeSession ??= new();
+        settings.GameLibrary ??= new();
+        settings.GameModes ??= new();
+        settings.GameProfiles ??= new();
+
+
+        return settings;
+    }
+
+    private static string NormalizeHex(string? value, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return fallback;
+        }
+
+        var text = value.Trim();
+        if (!text.StartsWith('#'))
+        {
+            text = "#" + text;
+        }
+
+        if (text.Length != 7)
+        {
+            return fallback;
+        }
+
+        for (var i = 1; i < text.Length; i++)
+        {
+            if (!Uri.IsHexDigit(text[i]))
+            {
+                return fallback;
+            }
+        }
+
+        return text.ToUpperInvariant();
+    }
+
+    private static readonly object SaveGate = new();
+
+    public static Exception? LastSaveError { get; private set; }
+
+    public static void Save(AppSettings settings)
+    {
+        try
+        {
+            lock (SaveGate)
+            {
+                AppPaths.EnsureDirs();
+                var json = JsonSerializer.Serialize(settings, JsonOptions);
+                var temp = AppPaths.SettingsFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                File.WriteAllText(temp, json, new UTF8Encoding(false));
+                File.Move(temp, AppPaths.SettingsFile, overwrite: true);
+                LastSaveError = null;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Settings are best-effort: a locked/read-only file must not crash the UI.
+            LastSaveError = ex;
+        }
+    }
+}
