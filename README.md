@@ -70,12 +70,19 @@ dotnet publish src/Zoc.App/Zoc.App.csproj -c Release -r win-x64 --self-contained
 - Для поиска видео используются публичные страницы YouTube; видео воспроизводится
   через официальный встроенный плеер WebView2.
 - Для проверки обновлений выполняется запрос к GitHub API.
+## Внешний вид
+<img width="1661" height="891" alt="image" src="https://github.com/user-attachments/assets/a9d83ee1-f28c-46aa-b462-d94b1dd25706" />
+<img width="1657" height="886" alt="image" src="https://github.com/user-attachments/assets/200b040b-5074-4b82-a60e-e2e2183f5f77" />
+<img width="1608" height="720" alt="image" src="https://github.com/user-attachments/assets/015e2f5c-9a80-4a06-b6ee-dee40f0e57a5" />
+<img width="1613" height="887" alt="image" src="https://github.com/user-attachments/assets/0745ab46-85b4-43b1-a689-0787dd18ee4a" />
+
 
 ## Благодарности
 
 - [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) — обход блокировок.
 - [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) — Telegram WebSocket-прокси (MIT).
 - Cloudflare WARP.
+- [krllmrzv/Sweetch](https://github.com/krllmrzv/Sweetch) - Колесо конвертера файлов.
 - YouTube — воспроизведение видео через официальный embed.
 
 ## Лицензия
