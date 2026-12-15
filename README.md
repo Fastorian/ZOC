@@ -25,10 +25,6 @@ ZOC - приложение для Windows, которое объединяет �
 
 ## Установка
 
-В папке `publish`:
-
-- `ZOC-Setup.exe` - установщик. .NET 10 и `TgWsProxyConsole.exe` уже внутри.
-- `ZOC.exe` - портативная версия. Тоже self-contained, ничего доустанавливать не нужно.
 
 Настройки и данные хранятся в `%LOCALAPPDATA%\ZapretControl` и не пропадают
 при обновлении. Портативная версия может хранить данные рядом с `ZOC.exe` в папке `data`.
@@ -41,28 +37,6 @@ ZOC - приложение для Windows, которое объединяет �
 
 Репозиторий: <https://github.com/simplygaineager-ui/ZOC>
 
-## Сборка
-
-```powershell
-dotnet build Zoc.slnx -c Release
-```
-
-Портативная self-contained сборка:
-
-```powershell
-dotnet publish src/Zoc.App/Zoc.App.csproj -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -p:EmbedTgProxy=true `
-  -p:EmbedWarp=false -p:DebugType=None -p:DebugSymbols=false -o publish
-```
-
-Установщик (Inno Setup 6):
-
-```powershell
-.\build-installer.ps1 -Full
-```
-
-Скрипт собирает `publish\ZOC.exe` и `publish\ZOC-Setup.exe`.
 
 ## Данные и приватность
 
