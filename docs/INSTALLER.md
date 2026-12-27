@@ -444,7 +444,7 @@ Remove-Item Env:ZOC_SETUP_TEST_NO_ELEVATE -ErrorAction SilentlyContinue
 | После изменения версии один из exe показывает старую | Обнови все три места (`Zoc.App.csproj`, `Zoc.Installer.csproj`, `ZocSetup.iss`) и пересобери `-Full`. |
 | `dotnet restore` падает при публикации | Нужен доступ к NuGet для `Zoc.App`; проверь сеть/прокси или кэш NuGet. Для `Zoc.Installer` внешние пакеты не требуются. |
 
-## Чек-лист перед публикацией релиза
+## Чек-лист перед публикацией релиза 
 
 - [ ] Версия совпадает в `Zoc.App.csproj`, `Zoc.Installer.csproj`, `ZocSetup.iss`.
 - [ ] `dotnet build Zoc.slnx -c Release --no-restore -v q` — 0 ошибок, 0 предупреждений.
