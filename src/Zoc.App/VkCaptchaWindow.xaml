@@ -1,0 +1,78 @@
+<Window x:Class="Zoc.App.VkCaptchaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Zoc.App.Controls"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Подтверждение VK"
+        Width="540"
+        Height="700"
+        MinWidth="420"
+        MinHeight="520"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource BgBrush}"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource AppFont}"
+        Foreground="{DynamicResource TextBrush}"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SidebarBrush}"
+                    Padding="14,10"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Подтверждение VK"
+                                   FontSize="{DynamicResource FontSize13}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock x:Name="StatusText"
+                                   Text="Решите капчу в окне ниже — вход продолжится автоматически."
+                                   FontSize="{DynamicResource FontSize11}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Width="32" Height="30"
+                            Padding="0"
+                            Style="{StaticResource LinkButton}"
+                            Foreground="{DynamicResource MutedBrush}"
+                            ToolTip="Отмена"
+                            Click="Cancel_Click">
+                        <controls:PlayerIcon Kind="Close" Width="12" Height="12"
+                                             Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <wv2:WebView2 x:Name="CaptchaWeb"
+                          Grid.Row="1"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch" />
+        </Grid>
+    </Border>
+</Window>

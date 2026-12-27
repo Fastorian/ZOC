@@ -1,0 +1,927 @@
+<UserControl x:Class="Zoc.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Zoc.App.Converters"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             FontFamily="{DynamicResource AppFont}">
+
+    <UserControl.Resources>
+        <conv:ServicesColumnsConverter x:Key="ServiceColumns" MaxColumns="7" MinTileWidth="150" />
+
+        <Style x:Key="NetworkColumnHeader" TargetType="TextBlock" BasedOn="{StaticResource Micro}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+
+        <Style x:Key="NetworkRateCell" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSize11}" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+
+        <Style x:Key="NetworkListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBackground"
+                                Background="Transparent"
+                                Padding="0,1">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBackground" Property="Background" Value="{DynamicResource SoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="DashboardScroll"
+                  VerticalScrollBarVisibility="Visible"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="0,0,6,0"
+                  ScrollChanged="DashboardScroll_ScrollChanged">
+        <StackPanel Margin="0,4,0,18">
+
+            <!-- ======================= Hero ======================= -->
+            <Border Style="{StaticResource HeroCard}">
+                <Grid>
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource HeroIconBadge}" VerticalAlignment="Top" Margin="0,2,14,0">
+                                <TextBlock Text="&#xE80F;" Style="{StaticResource HeroGlyph}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" MinWidth="0">
+                                <TextBlock Text="{Binding HeroTitle}"
+                                           Style="{StaticResource HeroTitle}" />
+                                <TextBlock Text="{Binding HeroHint}"
+                                           Style="{StaticResource HeroSubtitle}"
+                                           MaxWidth="920"
+                                           HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <Border Grid.Column="2"
+                                    Style="{StaticResource MetaChip}"
+                                    VerticalAlignment="Top"
+                                    Margin="14,2,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7"
+                                             Fill="{DynamicResource MutedBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,7,0" />
+                                    <TextBlock Text="{Binding ServicesCheckedText}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Style="{StaticResource AccentButton}"
+                                    Command="{Binding HealthCheckCommand}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Проверить и починить всё" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Проверить стратегии"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding CheckStrategiesCommand}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6" />
+                            <Button Style="{StaticResource LinkButton}"
+                                    Command="{Binding RefreshCommand}"
+                                    Padding="8,8"
+                                    Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0" />
+                                    <TextBlock Text="Обновить" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================= Плитки состояния ======================= -->
+            <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,10,-8,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:ResponsiveUniformGrid MinItemWidth="185" MaximumColumns="5" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,8,0"
+                                Padding="0"
+                                Cursor="Hand"
+                                ToolTip="{Binding Hint}">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Tile}">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Button Grid.Row="0"
+                                        Command="{Binding DataContext.TileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Key}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Padding="10,8"
+                                        Cursor="Hand"
+                                        Focusable="False"
+                                        HorizontalContentAlignment="Stretch"
+                                        VerticalContentAlignment="Stretch"
+                                        ToolTip="{Binding Hint}"
+                                        AutomationProperties.Name="{Binding Label}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="8" Height="8"
+                                                     Fill="{Binding DotBrush}"
+                                                     VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Label}"
+                                                       FontSize="{DynamicResource FontSize9_5}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       Margin="6,0,0,0" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Value}"
+                                                   FontSize="{DynamicResource FontSize13_5}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   ToolTip="{Binding Value}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Grid.Row="1"
+                                        Content="Установить"
+                                        Style="{StaticResource LinkButton}"
+                                        FontSize="{DynamicResource FontSize10_5}"
+                                        Padding="6,1"
+                                        HorizontalAlignment="Right"
+                                        Margin="10,0,10,8"
+                                        ToolTip="{Binding InstallText}"
+                                        Command="{Binding DataContext.InstallTileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Key}"
+                                        Visibility="{Binding ShowInstall, Converter={StaticResource BoolToVis}}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- ======================= Что открывается ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                                <TextBlock Text="&#xE774;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Статус доступа к сервисам" Style="{StaticResource SectionTitle}" />
+                                    <controls:HelpBadge ToolTip="Проверяет основные точки сервисов (сайт и API/CDN) с вашего текущего подключения, включая ограничения по региону. «С ограничениями» — часть точек не ответила или нужна проверка в браузере." VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ServicesSummary}"
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,18,0" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Top">
+                            <Button Content="{Binding ServicesToggleText}"
+                                    Style="{StaticResource LinkButton}"
+                                    Padding="8,5"
+                                    Margin="0,0,4,0"
+                                    Command="{Binding ToggleServicesCommand}" />
+                            <Button Content="{Binding RemovalModeText}"
+                                    Style="{StaticResource LinkButton}"
+                                    Padding="8,5"
+                                    Margin="0,0,6,0"
+                                    Command="{Binding ToggleRemovalModeCommand}" />
+                            <Button Style="{StaticResource GhostButton}"
+                                    Padding="11,5"
+                                    Command="{Binding CheckServicesCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               Foreground="{DynamicResource MutedBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0" />
+                                    <TextBlock Text="Проверить" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource Tile}"
+                            Padding="10,8"
+                            Margin="0,12,0,0"
+                            Visibility="{Binding IsServicesExpanded, Converter={StaticResource BoolToVis}}">
+                        <WrapPanel>
+                            <TextBlock Text="Свой сервис"
+                                       Style="{StaticResource Caption}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,9,0" />
+                            <Grid Width="300" Height="32">
+                                <TextBox x:Name="NewServiceInput"
+                                         Style="{StaticResource InputBox}"
+                                         Text="{Binding NewServiceUrl, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Ссылка на свой сервис, например https://example.com" />
+                                <TextBlock Text="https://example.com"
+                                           Margin="8,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           Foreground="{DynamicResource MutedBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=NewServiceInput}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <Button Content="＋  Добавить сервис"
+                                    Style="{StaticResource GhostButton}"
+                                    Height="32"
+                                    Padding="11,4"
+                                    Margin="8,0,0,0"
+                                    Command="{Binding AddServiceCommand}" />
+                        </WrapPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Services}"
+                                  Margin="0,10,0,0"
+                                  TextOptions.TextFormattingMode="Ideal"
+                                  Visibility="{Binding IsServicesExpanded, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ServiceColumns}}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,0,4,8">
+                                <Button Click="ServiceTile_Click"
+                                        ToolTip="{Binding Hint}"
+                                        MinHeight="70"
+                                        Padding="9,7"
+                                        HorizontalContentAlignment="Stretch">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                                            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="partial">
+                                                    <Setter Property="Background" Value="{DynamicResource WarningBgBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="down">
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="region">
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <Grid Height="54">
+                                        <Grid
+                                              HorizontalAlignment="Stretch">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="30" Height="30" VerticalAlignment="Center">
+                                            <Border Background="{Binding IconBackground}"
+                                                    CornerRadius="{DynamicResource SmallRadius}" />
+                                            <TextBlock Text="{Binding Icon}"
+                                                       Foreground="{Binding IconForeground}"
+                                                       FontSize="{DynamicResource FontSize11}"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasIconImage}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <Image Source="{Binding IconImage}"
+                                                   Width="20"
+                                                   Height="20"
+                                                   Stretch="Uniform"
+                                                   SnapsToDevicePixels="True"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                            <Ellipse Width="8" Height="8"
+                                                     HorizontalAlignment="Right"
+                                                     VerticalAlignment="Bottom"
+                                                     Stroke="{DynamicResource CardBrush}"
+                                                     StrokeThickness="2">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}" Value="ok">
+                                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="partial">
+                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="down">
+                                                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="region">
+                                                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                        </Grid>
+                                        <StackPanel Grid.Column="1"
+                                                    Margin="8,0,0,0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="{DynamicResource FontSize12}"
+                                                       FontWeight="SemiBold"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding ShortStateLabel}"
+                                                       FontSize="{DynamicResource FontSize10_5}"
+                                                       TextAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}" Value="ok">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="partial">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="down">
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="region">
+                                                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding LatencyText}"
+                                                   TextAlignment="Right"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Micro}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LatencyLevel}" Value="good">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LatencyLevel}" Value="warn">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding LatencyLevel}" Value="bad">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    </Grid>
+                                </Button>
+                                        <Border Panel.ZIndex="10"
+                                                IsHitTestVisible="False"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch"
+                                                Background="#88000000"
+                                                CornerRadius="{DynamicResource ControlRadius}"
+                                                Visibility="{Binding DataContext.IsRemovalMode, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Opacity" Value="0" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Grid}}" Value="True">
+                                                            <DataTrigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                         To="1"
+                                                                                         Duration="0:0:0.18">
+                                                                            <DoubleAnimation.EasingFunction>
+                                                                                <CubicEase EasingMode="EaseOut" />
+                                                                            </DoubleAnimation.EasingFunction>
+                                                                        </DoubleAnimation>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </DataTrigger.EnterActions>
+                                                            <DataTrigger.ExitActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                                         To="0"
+                                                                                         Duration="0:0:0.2">
+                                                                            <DoubleAnimation.EasingFunction>
+                                                                                <CubicEase EasingMode="EaseIn" />
+                                                                            </DoubleAnimation.EasingFunction>
+                                                                        </DoubleAnimation>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </DataTrigger.ExitActions>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+                                                <TextBlock Text="&#xE74D;"
+                                                           FontFamily="{StaticResource GlyphFont}"
+                                                           FontSize="{DynamicResource FontSize30}"
+                                                           Foreground="{DynamicResource DangerBrush}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="Нельзя удалить"
+                                                           FontSize="{DynamicResource FontSize12}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="#FFFFFF"
+                                                           TextAlignment="Center"
+                                                           TextWrapping="Wrap"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           Visibility="{Binding CanRemove, Converter={StaticResource InverseBoolToVis}}" />
+                                            </Grid>
+                                        </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Закрыт в регионе — поможет DNS или VPN: откройте вкладку «DNS» и попробуйте DoH-сервер. «С ограничениями» — ответили не все точки или доступ нужно подтвердить в браузере."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0"
+                               Visibility="{Binding IsServicesExpanded, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Интернет ======================= -->
+            <Border x:Name="NetworkSection" Style="{StaticResource SectionCard}" Margin="0,10,0,0" Padding="20,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}">
+                                <TextBlock Text="&#xE8AB;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Интернет" Style="{StaticResource SectionTitle}" />
+                                    <controls:HelpBadge ToolTip="Живой график скорости интернета и активные сетевые процессы. Правый клик по программе — подробности и действия." VerticalAlignment="Center" Margin="6,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="Скорость соединения и активные сетевые процессы"
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource MetaChip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="↓"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,5,0" />
+                                    <TextBlock Text="{Binding DownloadRateText}"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="{DynamicResource FontSize11_5}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource MetaChip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="↑"
+                                               Foreground="{DynamicResource SuccessBrush}"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,5,0" />
+                                    <TextBlock Text="{Binding UploadRateText}"
+                                               Foreground="{DynamicResource SuccessBrush}"
+                                               FontSize="{DynamicResource FontSize11_5}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Button Command="{Binding ToggleNetworkCommand}"
+                                    ToolTip="{Binding NetworkToggleHint}"
+                                    AutomationProperties.Name="{Binding NetworkToggleHint}"
+                                    Style="{StaticResource IconSquareButton}"
+                                    Width="30" Height="30">
+                                <TextBlock Text="{Binding NetworkToggleGlyph}"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize11}"
+                                           Foreground="{DynamicResource MutedBrush}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Visibility="{Binding IsNetworkExpanded, Converter={StaticResource BoolToVis}}">
+                        <controls:NetworkChart Height="200"
+                                               Margin="0,10,0,4"
+                                               Download="{Binding DownloadHistory}"
+                                               Upload="{Binding UploadHistory}" />
+
+                        <Grid Margin="0,8,18,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="88" />
+                                <ColumnDefinition Width="88" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="ПРОГРАММА" Style="{StaticResource NetworkColumnHeader}" HorizontalAlignment="Left" />
+                                <controls:HelpBadge ToolTip="Сетевые процессы, отсортированные по текущей активности. Правый клик по строке — открыть программу, папку или остановить процесс." VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="PID" Style="{StaticResource NetworkColumnHeader}" />
+                            <TextBlock Grid.Column="2" Text="ЗАГРУЗКА" Style="{StaticResource NetworkColumnHeader}" />
+                            <TextBlock Grid.Column="3" Text="ОТДАЧА" Style="{StaticResource NetworkColumnHeader}" />
+                            <TextBlock Grid.Column="4" Text="ПИК ЗАГР." Style="{StaticResource NetworkColumnHeader}"
+                                       ToolTip="Пиковая скорость загрузки процесса" />
+                            <TextBlock Grid.Column="5" Text="ПИК ОТД." Style="{StaticResource NetworkColumnHeader}"
+                                       ToolTip="Пиковая скорость отдачи процесса" />
+                        </Grid>
+
+                        <ListBox ItemsSource="{Binding NetworkProcessesView}"
+                                 MaxHeight="260"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0"
+                                 ItemContainerStyle="{StaticResource NetworkListItem}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 VirtualizingPanel.ScrollUnit="Pixel"
+                                 ScrollViewer.CanContentScroll="True">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="Transparent"
+                                            MouseRightButtonUp="NetworkRow_RightButtonUp">
+                                        <Border.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Подробная информация" Click="ProcessDetails_Click" />
+                                                <MenuItem Header="Открыть программу" Click="OpenNetworkProgram_Click" />
+                                                <MenuItem Header="Открыть расположение файла" Click="OpenNetworkLocation_Click" />
+                                                <Separator />
+                                                <MenuItem Header="Остановить процесс" Click="KillNetworkProcess_Click" />
+                                            </ContextMenu>
+                                        </Border.ContextMenu>
+                                        <Grid Height="28">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="56" />
+                                                <ColumnDefinition Width="88" />
+                                                <ColumnDefinition Width="88" />
+                                                <ColumnDefinition Width="88" />
+                                                <ColumnDefinition Width="88" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Column="0"
+                                                  VerticalAlignment="Center"
+                                                  Margin="4,0,8,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Image Source="{Binding Icon}"
+                                                       Width="16"
+                                                       Height="16"
+                                                       Margin="0,0,8,0"
+                                                       Stretch="Uniform"
+                                                       VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Name}"
+                                                           FontSize="{DynamicResource FontSize12}"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"
+                                                           ToolTip="{Binding ToolTip}" />
+                                            </Grid>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding PidText}"
+                                                       FontSize="{DynamicResource FontSize11}"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding DownText}" Style="{StaticResource NetworkRateCell}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding UpText}" Style="{StaticResource NetworkRateCell}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding PeakDownText}" Style="{StaticResource NetworkRateCell}" />
+                                            <TextBlock Grid.Column="5" Text="{Binding PeakUpText}" Style="{StaticResource NetworkRateCell}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="{Binding NetworkHint}"
+                                   Margin="4,8,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Диагностика и исправления ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                            <TextBlock Text="&#xE9D9;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Диагностика и исправления"
+                                       ToolTip="Текущее состояние DNS, WARP, zapret и Telegram-прокси, а также быстрые действия починки."
+                                       Style="{StaticResource SectionTitle}" />
+                            <TextBlock Text="{Binding LastCheckText}"
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource Tile}"
+                            Background="{DynamicResource SoftBrush}"
+                            Padding="12,10"
+                            Margin="43,12,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE946;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize13}"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Top"
+                                       Margin="0,2,9,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding IssuesText}"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding CheckStatuses}" Margin="43,12,35,4">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:ResponsiveUniformGrid MinItemWidth="210" MaximumColumns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Tile}" Padding="12,10" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}"
+                                                       FontSize="{DynamicResource FontSize10}"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <Ellipse Grid.Column="1" Width="8" Height="8" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding State}" Value="Ok">
+                                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="Warn">
+                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="Error">
+                                                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Value}"
+                                                   FontSize="{DynamicResource FontSize13}"
+                                                   FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Value}"
+                                                   Margin="0,5,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource BaseText}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding State}" Value="Ok">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="Warn">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="Error">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Detail}"
+                                                   Style="{StaticResource Caption}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Detail}"
+                                                   Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <ItemsControl ItemsSource="{Binding CheckActions}"
+                                  Margin="43,4,0,0"
+                                  Visibility="{Binding HasCheckActions, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SoftBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource SmallRadius}"
+                                        Padding="9,5"
+                                        Margin="0,0,8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,7,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding State}" Value="Ok">
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="Warn">
+                                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding State}" Value="Error">
+                                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding Text}"
+                                                   FontSize="{DynamicResource FontSize11_5}"
+                                                   Foreground="{DynamicResource TextBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <WrapPanel Margin="43,8,0,0">
+                        <Button Style="{StaticResource GhostButton}"
+                                Command="{Binding RepairWarpCommand}"
+                                Padding="12,6"
+                                Margin="0,0,8,6"
+                                ToolTip="Добавить домены WARP в обход zapret, проверить узлы и поднять подключение">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,7,0" />
+                                <TextBlock Text="Починить WARP" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Content="Перезапустить zapret"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding RestartZapretCommand}"
+                                Padding="12,6"
+                                Margin="0,0,8,6"
+                                ToolTip="Перезапустить службу zapret с текущей стратегией" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

@@ -1,0 +1,424 @@
+﻿<Window x:Class="Zoc.App.OverlaySettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Zoc.App.Controls"
+        Title="Настройки оверлея"
+        Width="600"
+        Height="800"
+        MaxHeight="920"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource AppFont}"
+        FontSize="{DynamicResource FontSize13}"
+        Foreground="{DynamicResource TextBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+
+        <Style x:Key="SettingChip" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Padding" Value="13,7" />
+            <Setter Property="Margin" Value="0,0,7,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chip"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingRow" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{DynamicResource SmallRadius}" />
+            <Setter Property="Padding" Value="14,11" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource PanelRadius}"
+            Margin="10"
+            Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок -->
+            <Grid MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource HeroIconBadge}" Width="42" Height="42">
+                    <controls:PlayerIcon Kind="Settings"
+                                         Width="20" Height="20"
+                                         Stroke="{DynamicResource AccentBrush}"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Настройки оверлея" Style="{StaticResource HeroTitle}" FontSize="{DynamicResource FontSize20}" />
+                    <TextBlock Text="Динамический остров: тип, тема, акцент, содержимое и поведение"
+                               Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Content="✕"
+                        Width="28" Height="28"
+                        Style="{StaticResource LinkButton}"
+                        Foreground="{DynamicResource MutedBrush}"
+                        Click="Close_Click" />
+            </Grid>
+
+            <!-- Живой предпросмотр -->
+            <Border Grid.Row="1"
+                    Margin="0,14,0,0"
+                    CornerRadius="{Binding PreviewCornerRadius}"
+                    Background="{Binding PreviewBackgroundBrush}"
+                    BorderBrush="{Binding PreviewBorderBrush}"
+                    BorderThickness="1"
+                    Padding="13,10"
+                    MinHeight="66">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38"
+                            CornerRadius="{Binding PreviewCoverRadius}"
+                            Background="{DynamicResource SoftBrush}"
+                            ClipToBounds="True"
+                            Visibility="{Binding ShowCover, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <ContentControl Style="{StaticResource ZocLogoMark}" />
+                            <controls:RemoteImage SourceUrl="{Binding Music.Player.CoverUrl}"
+                                                  DecodePixelWidth="96"
+                                                  Stretch="UniformToFill" />
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Music.Player.Title}"
+                                   FontSize="{DynamicResource FontSize13}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{Binding PreviewForegroundBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Music.Player.Artist}"
+                                   FontSize="{DynamicResource FontSize10_5}"
+                                   Foreground="{Binding PreviewMutedBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding ShowArtist, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:AudioWaveform Width="64" Height="22"
+                                                IsHitTestVisible="False"
+                                                FullAccent="{Binding PreviewFullAccent}"
+                                                Value="{Binding Music.Player.PositionSeconds}"
+                                                Maximum="{Binding Music.Player.ProgressMax}"
+                                                IsPlaying="{Binding Music.Player.IsPlaying}"
+                                                Bands="{Binding Music.Player.SpectrumBands}"
+                                                AccentBrush="{Binding PreviewAccentBrush}"
+                                                BassLevel="{Binding Music.Player.BassLevel}"
+                                                MidLevel="{Binding Music.Player.MidLevel}"
+                                                HighLevel="{Binding Music.Player.HighLevel}"
+                                                VolumeLevel="{Binding Music.Player.VolumeFactor}"
+                                                Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="&#xE769;"
+                                   FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize16}"
+                                   Foreground="{Binding PreviewAccentBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0"
+                                   Visibility="{Binding ShowActions, Converter={StaticResource BoolToVis}}" />
+                        <StackPanel Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Margin="10,0,0,0"
+                                    Visibility="{Binding ShowVolume, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="&#xE767;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       Foreground="{Binding PreviewMutedBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,4,0" />
+                            <controls:HorizontalDotVolume Width="44"
+                                                          Height="14"
+                                                          Value="{Binding Music.Player.Volume, Mode=OneWay}"
+                                                          DotCount="13"
+                                                          IsHitTestVisible="False"
+                                                          VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Grid.Row="2"
+                       Style="{StaticResource Caption}"
+                       TextWrapping="Wrap"
+                       Margin="2,8,0,10">
+                <Run Text="{Binding PreviewCaption, Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text=" · Изменения применяются к оверлею сразу и сохраняются автоматически." />
+            </TextBlock>
+
+            <ScrollViewer Grid.Row="3"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0,0,6,0">
+                <StackPanel>
+                    <!-- Тип оверлея -->
+                    <TextBlock Text="Тип оверлея" Style="{StaticResource SectionTitle}" Margin="2,0,0,8" />
+                    <Border Style="{StaticResource SettingRow}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Обычный" Command="{Binding SelectStyleCommand}" CommandParameter="normal">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsStyleNormal}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Компактный" Command="{Binding SelectStyleCommand}" CommandParameter="compact">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsStyleCompact}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Пилюля (остров)" Command="{Binding SelectStyleCommand}" CommandParameter="pill">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsStylePill}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,9,0,0"
+                                       Text="Обычный — полноценный плеер. Компактный — одна строка с обложкой, треком, мини-волной и управлением. Пилюля — динамический остров, который раскрывается при наведении." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Тема и акцент -->
+                    <TextBlock Text="Тема и акцент" Style="{StaticResource SectionTitle}" Margin="2,8,0,8" />
+                    <Border Style="{StaticResource SettingRow}">
+                        <StackPanel>
+                            <TextBlock Text="Оформление" Style="{StaticResource Caption}" Margin="2,0,0,6" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button Content="Тёмная" Command="{Binding SelectThemeCommand}" CommandParameter="dark">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeDark}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Светлая" Command="{Binding SelectThemeCommand}" CommandParameter="light">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeLight}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Как в системе" Command="{Binding SelectThemeCommand}" CommandParameter="system">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsThemeSystem}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Text="Акцентный цвет" Style="{StaticResource Caption}" Margin="2,0,0,6" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Цвет обложки" Command="{Binding SelectAccentCommand}" CommandParameter="cover">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAccentCover}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="Цвет темы" Command="{Binding SelectAccentCommand}" CommandParameter="theme">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource SettingChip}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAccentTheme}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Содержимое -->
+                    <TextBlock Text="Что показывать" Style="{StaticResource SectionTitle}" Margin="2,8,0,8" />
+                    <Border Style="{StaticResource SettingRow}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Обложка трека" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Квадратная или круглая обложка в зависимости от типа." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding ShowCover, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Исполнитель" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Вторая строка под названием трека." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding ShowArtist, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Кнопки действий" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Микс, избранное и добавление в плейлист в обычном виде." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding ShowActions, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Громкость" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Ползунок громкости в правом нижнем углу." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding ShowVolume, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid>
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Прогресс-бар" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Волна или выбранный стиль прогресса с временем трека." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding ShowProgress, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Форма и поведение -->
+                    <TextBlock Text="Форма и поведение" Style="{StaticResource SectionTitle}" Margin="2,8,0,8" />
+                    <Border Style="{StaticResource SettingRow}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,12">
+                                <TextBlock Text="Прозрачность фона" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding BackgroundOpacityText}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Minimum="50" Maximum="100"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    IsMoveToPointEnabled="True"
+                                    Value="{Binding BackgroundOpacity, Mode=TwoWay}"
+                                    Margin="0,-6,0,12" />
+
+                            <Grid Margin="0,0,0,12">
+                                <TextBlock Text="Скругление углов" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding CornerRadiusText}" Style="{StaticResource Caption}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <Slider Minimum="8" Maximum="28"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    IsMoveToPointEnabled="True"
+                                    Value="{Binding CornerRadius, Mode=TwoWay}"
+                                    Margin="0,-6,0,12" />
+
+                            <Grid Margin="0,0,0,10">
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Поверх всех окон" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Оверлей остаётся видимым поверх игр и приложений." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" />
+                            </Grid>
+                            <Grid>
+                                <StackPanel Margin="0,0,56,0">
+                                    <TextBlock Text="Пилюля раскрывается при наведении" FontSize="{DynamicResource FontSize12_5}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Динамический остров плавно расширяется под курсором и показывает управление." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <ToggleButton HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SettingsToggle}" IsChecked="{Binding PillExpandOnHover, Mode=TwoWay}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Нижняя панель -->
+            <Grid Grid.Row="4" Margin="0,14,0,0">
+                <Button Content="Сбросить настройки"
+                        Style="{StaticResource GhostButton}"
+                        Padding="13,7"
+                        HorizontalAlignment="Left"
+                        Command="{Binding ResetCommand}" />
+                <Button Content="Готово"
+                        Style="{StaticResource AccentButton}"
+                        Padding="20,8"
+                        HorizontalAlignment="Right"
+                        Click="Close_Click" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,888 @@
+﻿<UserControl x:Class="Zoc.App.Views.WarpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             FontFamily="{DynamicResource AppFont}">
+
+    <UserControl.Resources>
+
+        <Style x:Key="WarpCombo" TargetType="ComboBox">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSize12_5}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="IsTextSearchEnabled" Value="False" />
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        <Setter Property="Padding" Value="12,8" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBorder"
+                                            Background="Transparent"
+                                            Padding="{TemplateBinding Padding}"
+                                            CornerRadius="{DynamicResource TinyRadius}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background"
+                                                    Value="{DynamicResource LineBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background"
+                                                    Value="{DynamicResource AccentSoftBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{DynamicResource SmallRadius}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="34" />
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Margin="12,0,6,0"
+                                                      VerticalAlignment="Center"
+                                                      IsHitTestVisible="False"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding ItemTemplate}"
+                                                      ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="&#xE70D;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontSize="{DynamicResource FontSize10}"
+                                               Foreground="{DynamicResource MutedBrush}" />
+                                    <ToggleButton Grid.ColumnSpan="2"
+                                                  Focusable="False"
+                                                  IsTabStop="False"
+                                                  ClickMode="Press"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="ToggleButton">
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                </Grid>
+                            </Border>
+
+                            <controls:PremiumPopup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Border Background="{DynamicResource CardBrush}"
+                                        BorderBrush="{DynamicResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource SmallRadius}"
+                                        Margin="0,4,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </Border>
+                            </controls:PremiumPopup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.55" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Небольшая скруглённая плашка с фактом о состоянии WARP. -->
+        <Style x:Key="WarpFactChip" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="WarpFactText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSize11}" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="WarpFactValue" TargetType="TextBlock" BasedOn="{StaticResource WarpFactText}">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+        <StackPanel Margin="0,2,0,24">
+
+            <!-- ======================= Hero ======================= -->
+            <Border Style="{StaticResource HeroCard}">
+                <Grid>
+                    <StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource HeroIconBadge}">
+                                <TextBlock Text="&#xE774;" Style="{StaticResource HeroGlyph}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="0">
+                                <TextBlock Text="Cloudflare WARP"
+                                           Style="{StaticResource HeroTitle}"
+                                           ToolTip="Подключение, отключение и починка Cloudflare WARP." />
+                                <TextBlock Text="Быстрое подключение, режимы и протоколы, проверка узлов и починка в один клик."
+                                           Style="{StaticResource HeroSubtitle}" />
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource IconSquareButton}"
+                                    Command="{Binding RefreshCommand}"
+                                    AutomationProperties.Name="Обновить состояние WARP"
+                                    ToolTip="Обновить состояние WARP"
+                                    VerticalAlignment="Top"
+                                    Margin="10,0,0,0">
+                                <TextBlock Text="&#xE72C;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize14}"
+                                           Foreground="{DynamicResource MutedBrush}" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Плитка текущего состояния -->
+                        <Border Background="{DynamicResource SoftBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource TileRadius}"
+                                Padding="15,13"
+                                Margin="0,15,0,0"
+                                ToolTip="{Binding TechnicalDetails}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Width="22" Height="22" VerticalAlignment="Top" Margin="0,3,12,0">
+                                    <Ellipse Width="11" Height="11"
+                                             Fill="{Binding StateDotBrush}"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Center" />
+                                </Grid>
+
+                                <StackPanel Grid.Column="1" MinWidth="0">
+                                    <TextBlock Text="{Binding StateText}"
+                                               FontSize="{DynamicResource FontSize22}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding StateBrush}"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <TextBlock Text="{Binding DetailsText}"
+                                               Style="{StaticResource Caption}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"
+                                               Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}" />
+
+                                    <!-- Короткие факты о состоянии -->
+                                    <WrapPanel Margin="0,9,0,-2"
+                                               Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                                        <Border Style="{StaticResource WarpFactChip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Режим:" Style="{StaticResource WarpFactText}" />
+                                                <TextBlock Text="{Binding ModeText}" Style="{StaticResource WarpFactValue}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WarpFactChip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Протокол:" Style="{StaticResource WarpFactText}" />
+                                                <TextBlock Text="{Binding ProtocolText}" Style="{StaticResource WarpFactValue}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WarpFactChip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Служба:" Style="{StaticResource WarpFactText}" />
+                                                <TextBlock Text="{Binding ServiceStateText}"
+                                                           Foreground="{Binding ServiceBrush}"
+                                                           FontSize="{DynamicResource FontSize11}"
+                                                           FontWeight="SemiBold"
+                                                           Margin="4,0,0,0"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WarpFactChip}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Регистрация:" Style="{StaticResource WarpFactText}" />
+                                                <TextBlock Text="{Binding RegistrationText}"
+                                                           Foreground="{Binding RegistrationBrush}"
+                                                           FontSize="{DynamicResource FontSize11}"
+                                                           FontWeight="SemiBold"
+                                                           Margin="4,0,0,0"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource WarpFactChip}"
+                                                Visibility="{Binding HasVersion, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Версия:" Style="{StaticResource WarpFactText}" />
+                                                <TextBlock Text="{Binding VersionText}" Style="{StaticResource WarpFactValue}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="{Binding Hint}"
+                                               Foreground="{DynamicResource WarningBrush}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"
+                                               Visibility="{Binding HasHint, Converter={StaticResource BoolToVis}}" />
+
+                                    <!-- Ход долгой операции -->
+                                    <StackPanel Margin="0,9,0,0"
+                                                Visibility="{Binding HasBusyText, Converter={StaticResource BoolToVis}}">
+                                        <ProgressBar Height="4"
+                                                     IsIndeterminate="True"
+                                                     Foreground="{DynamicResource AccentBrush}"
+                                                     Background="{DynamicResource SoftBrush}"
+                                                     BorderThickness="0" />
+                                        <TextBlock Text="{Binding BusyText}"
+                                                   FontSize="{DynamicResource FontSize11_5}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Главные действия -->
+                        <WrapPanel Margin="0,15,0,0">
+                            <Button Style="{StaticResource AccentButton}"
+                                    Command="{Binding InstallCommand}"
+                                    IsEnabled="{Binding CanInstall}"
+                                    Visibility="{Binding ShowInstallButton, Converter={StaticResource BoolToVis}}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6"
+                                    ToolTip="Скачать официальный установщик Cloudflare WARP и установить его">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Установить WARP" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource AccentButton}"
+                                    Command="{Binding ConnectCommand}"
+                                    IsEnabled="{Binding CanConnect}"
+                                    Visibility="{Binding ShowConnectButton, Converter={StaticResource BoolToVis}}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6"
+                                    ToolTip="Подключить WARP с выбранным режимом и протоколом">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Подключить" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource AccentButton}"
+                                    Command="{Binding DisconnectCommand}"
+                                    IsEnabled="{Binding CanDisconnect}"
+                                    Visibility="{Binding ShowDisconnectButton, Converter={StaticResource BoolToVis}}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6"
+                                    ToolTip="Отключить туннель WARP">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE71A;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Отключить" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource GhostButton}"
+                                    Command="{Binding RepairCommand}"
+                                    IsEnabled="{Binding CanRepair}"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6"
+                                    ToolTip="Починит подключение: добавит домены WARP в список обхода zapret, запустит zapret, проверит узлы и подключит WARP через MASQUE по доступному узлу.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE9D9;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Починить WARP" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Style="{StaticResource GhostButton}"
+                                    Command="{Binding RegisterCommand}"
+                                    IsEnabled="{Binding CanRegister}"
+                                    Visibility="{Binding IsUnregistered, Converter={StaticResource BoolToVis}}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6"
+                                    ToolTip="Зарегистрировать WARP в Cloudflare. Если обычная регистрация не пройдёт, ZOC сбросит регистрацию, сменит API-адрес, перезапустит службу и попробует ещё раз.">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE77B;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize12}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Зарегистрировать WARP" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+
+                        <!-- Быстрые ссылки -->
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Content="Открыть приложение WARP"
+                                    Style="{StaticResource LinkButton}"
+                                    Command="{Binding OpenWarpAppCommand}"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                    Padding="2,4"
+                                    Margin="0,0,14,0"
+                                    ToolTip="Открыть приложение Cloudflare WARP" />
+                            <Button Content="Страница Cloudflare WARP"
+                                    Style="{StaticResource LinkButton}"
+                                    Command="{Binding OpenDownloadCommand}"
+                                    Padding="2,4"
+                                    Margin="0,0,14,0"
+                                    ToolTip="Открыть 1.1.1.1 в браузере" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================= Режим и протокол ======================= -->
+            <Border Style="{StaticResource SectionCard}"
+                    Margin="0,10,0,0"
+                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <controls:PlayerIcon Kind="Settings" Width="16" Height="16"
+                                                 Stroke="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Режим и протокол"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Режим WARP (трафик и DNS или только DNS) и используемый протокол." />
+                            <TextBlock Text="Что применяется к туннелю WARP. Изменения вступают в силу сразу, даже во время подключения."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid x:Name="ModeGrid" Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="ModeColumn" Width="*" />
+                            <ColumnDefinition x:Name="ModeGapColumn" Width="14" />
+                            <ColumnDefinition x:Name="ProtocolColumn" Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="ModeRow" Height="Auto" />
+                            <RowDefinition x:Name="ModeGapRow" Height="0" />
+                            <RowDefinition x:Name="ProtocolRow" Height="0" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Режим -->
+                        <Border x:Name="ModeTile" Style="{StaticResource Tile}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Text="РЕЖИМ РАБОТЫ" Style="{StaticResource FieldLabel}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Style="{StaticResource WarpCombo}"
+                                              ItemsSource="{Binding Modes}"
+                                              SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsInstalled}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="1"
+                                            Content="{Binding ModeApplyText}"
+                                            ToolTip="Применить выбранный режим WARP"
+                                            Style="{StaticResource GhostButton}"
+                                            Command="{Binding ApplyModeCommand}"
+                                            IsEnabled="{Binding CanApplyMode}"
+                                            MinWidth="96"
+                                            Margin="8,0,0,0" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="0,8,0,0"
+                                            Visibility="{Binding IsProxyModeSelected, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="Порт прокси (127.0.0.1):"
+                                               Style="{StaticResource Caption}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <TextBox Width="84"
+                                             Height="30"
+                                             Style="{StaticResource InputBox}"
+                                             Text="{Binding ProxyPortText, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Локальный порт прокси WARP — от 1024 до 65535" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ModeHint}"
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Протокол -->
+                        <Border x:Name="ProtocolTile" Grid.Column="2" Style="{StaticResource Tile}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Text="ПРОТОКОЛ" Style="{StaticResource FieldLabel}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Style="{StaticResource WarpCombo}"
+                                              ItemsSource="{Binding ProtocolOptions}"
+                                              SelectedItem="{Binding SelectedProtocol, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsInstalled}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Grid.Column="1"
+                                            Content="{Binding ProtocolApplyText}"
+                                            ToolTip="Применить выбранный протокол"
+                                            Style="{StaticResource GhostButton}"
+                                            Command="{Binding ApplyProtocolCommand}"
+                                            IsEnabled="{Binding CanApplyProtocol}"
+                                            MinWidth="96"
+                                            Margin="8,0,0,0" />
+                                </Grid>
+                                <TextBlock Text="«Авто» — ZOC подставит MASQUE, а при проблемах WireGuard. MASQUE и WireGuard применяются к WARP сразу. Если подключение зависает на «26% / Happy Eyeballs», выберите WireGuard."
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Диагностика ======================= -->
+            <Border Style="{StaticResource SectionCard}"
+                    Margin="0,10,0,0"
+                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                            <TextBlock Text="&#xE9D9;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Диагностика"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Проверка доступности узлов Cloudflare WARP по TCP 443 и TLS и статистика текущего туннеля." />
+                            <TextBlock Text="Проверьте, какие узлы Cloudflare доступны, и посмотрите статистику подключения. Результат остаётся на экране."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button Content="Проверить узлы"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding CheckNodesCommand}"
+                                IsEnabled="{Binding CanCheckNodes}"
+                                Padding="14,7"
+                                Margin="0,0,8,6"
+                                ToolTip="Проверить узлы WARP: TCP 443 и TLS до узла MASQUE" />
+                        <Button Content="Статистика туннеля"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding StatsCommand}"
+                                IsEnabled="{Binding CanStats}"
+                                Padding="14,7"
+                                Margin="0,0,8,6"
+                                ToolTip="Показать статистику текущего подключения WARP" />
+                        <Button Content="Очистить"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding ClearDiagnosticsCommand}"
+                                IsEnabled="{Binding CanClearDiagnostics}"
+                                Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolToVis}}"
+                                Padding="8,6"
+                                Margin="0,0,0,6" />
+                    </WrapPanel>
+
+                    <TextBlock Text="Нажмите «Проверить узлы», чтобы увидеть доступность адресов Cloudflare, или «Статистика туннеля» — для данных текущего подключения."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="0,2,0,0"
+                               Visibility="{Binding HasNoDiagnostics, Converter={StaticResource BoolToVis}}" />
+
+                    <!-- Узлы -->
+                    <StackPanel Margin="0,8,0,0"
+                                Visibility="{Binding HasNodeResults, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding NodesSummary}"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding NodesCheckedText}"
+                                       Style="{StaticResource Caption}"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding NodeResults}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SoftBrush}"
+                                            BorderBrush="{Binding Brush}"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="10,5"
+                                            Margin="0,0,6,6"
+                                            ToolTip="{Binding Detail}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="7" Height="7"
+                                                     Fill="{Binding Brush}"
+                                                     VerticalAlignment="Center"
+                                                     Margin="0,0,7,0" />
+                                            <TextBlock Text="{Binding Address}"
+                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextBrush}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding StatusText}"
+                                                       FontSize="{DynamicResource FontSize10_5}"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{Binding Brush}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="6,0,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Статистика -->
+                    <StackPanel Margin="0,10,0,0"
+                                Visibility="{Binding HasStats, Converter={StaticResource BoolToVis}}">
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Статистика туннеля"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{Binding StatsCheckedText}"
+                                       Style="{StaticResource Caption}"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0" />
+                        </Grid>
+                        <Border Background="{DynamicResource SoftBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource TileRadius}"
+                                Padding="10,8">
+                            <TextBox Text="{Binding StatsText, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextBrush}"
+                                     FontFamily="Consolas"
+                                     FontSize="{DynamicResource FontSize11}"
+                                     TextWrapping="Wrap"
+                                     MaxHeight="200"
+                                     VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Обслуживание WARP ======================= -->
+            <Border Style="{StaticResource SectionCard}"
+                    Margin="0,10,0,0"
+                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <CheckBox x:Name="MaintenanceToggle"
+                              IsChecked="False"
+                              FontSize="{DynamicResource FontSize13}"
+                              FontWeight="SemiBold"
+                              Content="Обслуживание WARP" />
+                    <TextBlock Text="Регистрация, служба, обновление, сброс и удаление WARP, а также технические детали."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="26,4,0,0" />
+
+                    <StackPanel Margin="0,12,0,0"
+                                Visibility="{Binding IsChecked, ElementName=MaintenanceToggle, Converter={StaticResource BoolToVis}}">
+                        <WrapPanel>
+                            <Button Content="Зарегистрировать WARP"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding RegisterCommand}"
+                                    IsEnabled="{Binding CanRegister}"
+                                    Padding="12,7"
+                                    Margin="0,0,8,8"
+                                    ToolTip="Зарегистрировать WARP в Cloudflare (с резервными способами, если обычная регистрация не проходит)" />
+                            <Button Content="{Binding ServiceToggleText}"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding ToggleServiceCommand}"
+                                    IsEnabled="{Binding CanToggleService}"
+                                    Visibility="{Binding ServiceInstalled, Converter={StaticResource BoolToVis}}"
+                                    ToolTip="{Binding ServiceToggleHint}"
+                                    Padding="12,7"
+                                    Margin="0,0,8,8" />
+                            <Button Style="{StaticResource GhostButton}"
+                                    Command="{Binding UpdateCommand}"
+                                    IsEnabled="{Binding CanUpdate}"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                    Padding="12,7"
+                                    Margin="0,0,8,8"
+                                    ToolTip="Скачать последнюю версию Cloudflare WARP и установить поверх текущей">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Обновить WARP" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Сбросить настройки"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding ResetSettingsCommand}"
+                                    IsEnabled="{Binding CanManage}"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                    Padding="12,7"
+                                    Margin="0,0,8,8"
+                                    ToolTip="Сбросить настройки Cloudflare WARP к значениям по умолчанию (регистрация сохранится)" />
+                            <Button Content="Удалить WARP"
+                                    Style="{StaticResource DangerButton}"
+                                    Command="{Binding UninstallCommand}"
+                                    IsEnabled="{Binding CanManage}"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
+                                    Padding="12,7"
+                                    Margin="0,0,8,8"
+                                    ToolTip="Удалить Cloudflare WARP, его службы и настройки" />
+                        </WrapPanel>
+
+                        <StackPanel Visibility="{Binding HasTechnicalDetails, Converter={StaticResource BoolToVis}}">
+                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,2,0,10" />
+                            <TextBlock Text="Технические детали"
+                                       FontSize="{DynamicResource FontSize11_5}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Margin="0,0,0,5" />
+                            <TextBox Text="{Binding TechnicalDetails, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource MutedBrush}"
+                                     FontSize="{DynamicResource FontSize11_5}"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Как это работает ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <CheckBox x:Name="HowItWorksToggle"
+                              IsChecked="False"
+                              FontSize="{DynamicResource FontSize13}"
+                              FontWeight="SemiBold"
+                              Content="Как это работает" />
+                    <TextBlock Text="WARP управляется через официальную утилиту warp-cli.exe из состава Cloudflare WARP. ZOC не меняет системные настройки напрямую."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="26,4,0,0" />
+
+                    <StackPanel Margin="0,12,0,0"
+                                Visibility="{Binding IsChecked, ElementName=HowItWorksToggle, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Border Style="{StaticResource Tile}" Padding="13,11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE768;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize14}"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Top"
+                                               Margin="0,2,11,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Подключить" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" />
+                                        <TextBlock Text="Включает туннель WARP командой warp-cli connect с выбранным режимом и протоколом."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource Tile}" Padding="13,11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE71A;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize13}"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Top"
+                                               Margin="0,2,11,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Отключить" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" />
+                                        <TextBlock Text="Выключает туннель (warp-cli disconnect) и при необходимости останавливает службу и процесс warp-svc.exe, чтобы соединение завершилось гарантированно."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="2" Style="{StaticResource Tile}" Padding="13,11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE9D9;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize14}"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               VerticalAlignment="Top"
+                                               Margin="0,2,11,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Починить WARP" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" />
+                                        <TextBlock Text="Добавляет домены Cloudflare WARP в список обхода zapret, запускает zapret, проверяет адреса узлов и поднимает MASQUE (при необходимости — через резервный endpoint)."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Tile}" Padding="13,11">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:PlayerIcon Kind="Settings"
+                                                         Width="16" Height="16"
+                                                         Stroke="{DynamicResource AccentBrush}"
+                                                         VerticalAlignment="Top"
+                                                         Margin="0,2,11,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Режим и протокол" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" />
+                                        <TextBlock Text="Переключает режим (warp-cli mode …) или протокол подключения (MASQUE / WireGuard). Для режима «Локальный прокси» задаётся порт 127.0.0.1."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,12,0,0"
+                                   Text="Если WARP не зарегистрирован, нажмите «Зарегистрировать WARP» — ZOC выполнит регистрацию, а при неудаче попробует резервные способы. Для управления туннелем нужны права администратора — ZOC запрашивает их при запуске." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

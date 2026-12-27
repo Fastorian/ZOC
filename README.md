@@ -1,30 +1,39 @@
 ﻿# ZOC
 
-ZOC - приложение для Windows, которое объединяет управление интернет-доступом
+ZOC — приложение для Windows, которое объединяет управление интернет-доступом
 (zapret, WARP, Telegram-прокси) и полноценный музыкальный плеер.
-<img width="1919" height="1031" alt="image" src="https://github.com/user-attachments/assets/83ae9e97-8439-4ea8-af67-4e52a8d1b88c" />
 
 ## Возможности
 
-
-- **Zapret** - готовые стратегии обхода, проверка сервисов, автозапуск и восстановление настроек.
-- **WARP** - подключение Cloudflare WARP, регистрация и резервные узлы.
-- **Telegram-прокси** - локальный MTProto-прокси, режим службы Windows, настройки и диагностика.
-- **Музыка** - Яндекс Музыка и VK, любимые треки, очередь, рекомендации, тексты, эквалайзер.
-- **Плеер** - адаптивный полноэкранный режим, обложки, анимационные фоны, караоке,
-  видео-фон с YouTube и синхронизация с треком.
-- **Конвертер** - Колесо конвертера файлов разных типов.
-- **Оформление** - темы, шрифты, яркость, выбор фона.
-- **Обновления** - проверка новых версий в настройках.
+- **Zapret** — готовые стратегии обхода, проверка сервисов, автозапуск и восстановление настроек.
+- **WARP** — подключение Cloudflare WARP, регистрация и резервные узлы.
+- **Telegram-прокси** — локальный MTProto-прокси, режим службы Windows, настройки и диагностика.
+- **Очистка и службы** — очистка папки Temp, временных файлов драйверов AMD/Intel/NVIDIA, кэша обновлений, корзины и отчётов об ошибках; обратимое отключение Центра обновлений Windows, SmartScreen, Microsoft Defender (с автоматическим отключением защиты от подмены и закреплением настроек после перезагрузки), оптимизации доставки, телеметрии, рекламы и рекомендаций, фоновой записи Xbox Game Bar и веб-поиска Bing. Отключённые службы не запускаются после перезагрузки, пока пользователь сам не включит переключатель обратно.
+- **Музыка** — Яндекс Музыка и VK, любимые треки, очередь, рекомендации, тексты, эквалайзер; перенос плейлистов и любимых между сервисами (умный поиск совпадений с защитой от лимитов VK); вход в VK по токену или по логину и паролю с 2FA (код из SMS/приложения VK, звонок или повторная отправка кода).
+- **Чарты** — топ-100 треков года, топ-100 по жанрам и топ-100 альбомов Яндекс Музыки.
+- **Плеер** — адаптивный полноэкранный режим, обложки (включая персональные и глобальные
+  фото, GIF и видео без звука), анимационные фоны, караоке, видео-фон с YouTube и Rutube
+  и синхронизация с треком.
+- **Оформление** — премиальный интерфейс с плавными переходами, акцентными подсветками и живым предпросмотром темы; темы, шрифты, прозрачность разделов и вкладок, анимированные и статичные фоны под цвет темы или трека, собственные фоны PNG/JPG/WEBP/GIF.
+- **Обновления** — проверка новых версий в настройках.
+- **Discord Rich Presence** — отображение текущего трека, исполнителя, источника и прогресса в Discord.
 
 ## Требования
 
 - Windows 10/11 x64 (1809 или новее).
-- Microsoft Edge WebView2 Runtime - нужен для видео-фона (обычно уже установлен).
-- Права администратора - для работы с zapret, WARP и службой Telegram-прокси.
+- Microsoft Edge WebView2 Runtime — нужен для видео-фона (обычно уже установлен).
+- Права администратора — для работы с zapret, WARP и службой Telegram-прокси.
 
 ## Установка
 
+В папке `publish`:
+
+- `ZOC.exe` — портативная версия (~71 МБ) со встроенным `TgWsProxyConsole.exe`.
+  Требует установленный **.NET 10 Desktop Runtime**.
+- `ZOC-Setup.exe` — self-contained установщик (~161 МБ) с современным интерфейсом:
+  .NET 10 и `TgWsProxyConsole.exe` интегрированы, на другом ПК ничего доустанавливать
+  не нужно. Тихая установка (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) сохранена
+  для автообновления.
 
 Настройки и данные хранятся в `%LOCALAPPDATA%\ZapretControl` и не пропадают
 при обновлении. Портативная версия может хранить данные рядом с `ZOC.exe` в папке `data`.
@@ -35,34 +44,61 @@ ZOC - приложение для Windows, которое объединяет �
 Если в репозитории есть новая версия, приложение предложит обновиться,
 скачает её и перезапустится.
 
-Репозиторий: <https://github.com/simplygaineager-ui/ZOC>
+Для автообновления к GitHub-релизу нужно прикрепить `ZOC.exe`,
+`ZOC-Setup.exe` и `SHA256SUMS.txt`. Версия берётся из тега релиза
+(например, `v1.0.2`), а версия в проекте задаётся в `Zoc.App.csproj`.
 
+Репозиторий: <https://github.com/Fastorian/ZOC>
+
+## Сборка
+
+```powershell
+dotnet build Zoc.slnx -c Release
+```
+
+Портативная компактная сборка (нужен .NET 10 Desktop Runtime):
+
+```powershell
+dotnet publish src/Zoc.App/Zoc.App.csproj -c Release -r win-x64 --self-contained false `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=false -p:EmbedTgProxy=true `
+  -p:EmbedWarp=false -p:DebugType=None -p:DebugSymbols=false -o publish
+```
+
+Установщик (WPF-оболочка `src\Zoc.Installer` + встроенный Inno Setup 6) —
+self-contained, с .NET и TgWsProxy внутри:
+
+```powershell
+.\build-installer.ps1 -Full
+```
+
+Скрипт собирает `publish\ZOC.exe` (компактный) и `publish\ZOC-Setup.exe`
+(self-contained). Для сборки нужен установленный Inno Setup 6; итоговый
+установщик публикуется как self-contained single-file, поэтому .NET 10
+Desktop Runtime на машине пользователя не требуется.
+
+Подробное руководство по устройству, сборке и тестированию установщика —
+[`docs/INSTALLER.md`](docs/INSTALLER.md). Памятка для AI-агентов (читается
+автоматически при старте сессии) — [`AGENTS.md`](AGENTS.md).
 
 ## Данные и приватность
 
 - Приложение не отправляет телеметрию.
 - Токены, настройки и история хранятся только локально.
-- Для поиска видео используются публичные страницы YouTube; видео воспроизводится
-  через официальный встроенный плеер WebView2.
+- Для поиска видео используются публичные страницы YouTube и Rutube; видео
+  воспроизводится через официальный встроенный плеер WebView2.
 - Для проверки обновлений выполняется запрос к GitHub API.
-## Внешний вид
-<img width="1661" height="891" alt="image" src="https://github.com/user-attachments/assets/a9d83ee1-f28c-46aa-b462-d94b1dd25706" />
-<img width="1657" height="886" alt="image" src="https://github.com/user-attachments/assets/200b040b-5074-4b82-a60e-e2e2183f5f77" />
-<img width="1608" height="720" alt="image" src="https://github.com/user-attachments/assets/015e2f5c-9a80-4a06-b6ee-dee40f0e57a5" />
-<img width="1613" height="887" alt="image" src="https://github.com/user-attachments/assets/0745ab46-85b4-43b1-a689-0787dd18ee4a" />
-
 
 ## Благодарности
 
-- [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) - обход блокировок.
-- [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) - Telegram WebSocket-прокси (MIT).
+- [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) — обход блокировок.
+- [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) — Telegram WebSocket-прокси (MIT).
 - Cloudflare WARP.
-- [krllmrzv/Sweetch](https://github.com/krllmrzv/Sweetch) - Колесо конвертера файлов.
-- YouTube - воспроизведение видео через официальный embed.
+- YouTube и Rutube — воспроизведение видео через официальный embed.
 
 ## Лицензия
 
-Проект распространяется по лицензии MIT. Подробности - в файле [`LICENSE`](LICENSE).
+Проект распространяется по лицензии MIT. Подробности — в файле [`LICENSE`](LICENSE).
 
 ## Дисклеймер
 

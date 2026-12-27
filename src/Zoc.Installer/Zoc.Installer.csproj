@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Zoc.Installer</RootNamespace>
+    <AssemblyName>ZOC-Setup</AssemblyName>
+    <Version>2.0.0</Version>
+    <AssemblyTitle>ZOC — установщик</AssemblyTitle>
+    <Company>ZOC</Company>
+    <Product>ZOC</Product>
+    <Description>Установщик ZOC</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Zoc.App\Assets\zoc.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Zoc.App\Assets\zoc.ico">
+      <Link>Assets\zoc.ico</Link>
+    </Resource>
+    <Resource Include="Assets\zoc.png" />
+    <Resource Include="..\Zoc.App\Assets\Fonts\GoogleSans-400.ttf">
+      <Link>Assets\Fonts\GoogleSans-400.ttf</Link>
+    </Resource>
+    <Resource Include="..\Zoc.App\Assets\Fonts\GoogleSans-500.ttf">
+      <Link>Assets\Fonts\GoogleSans-500.ttf</Link>
+    </Resource>
+    <Resource Include="..\Zoc.App\Assets\Fonts\GoogleSans-700.ttf">
+      <Link>Assets\Fonts\GoogleSans-700.ttf</Link>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(InnerSetupPath)"
+                      LogicalName="ZOC-Setup-inner.exe"
+                      Condition="'$(InnerSetupPath)' != '' and Exists('$(InnerSetupPath)')" />
+    <AssemblyMetadata Include="ZocPayloadBytes"
+                      Value="$(InnerPayloadBytes)"
+                      Condition="'$(InnerPayloadBytes)' != ''" />
+  </ItemGroup>
+
+</Project>

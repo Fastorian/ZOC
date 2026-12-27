@@ -1,0 +1,141 @@
+<Window x:Class="Zoc.App.YandexAuthWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:controls="clr-namespace:Zoc.App.Controls"
+        Title="Вход в Яндекс Музыку"
+        Width="560"
+        Height="720"
+        MinWidth="400"
+        MinHeight="480"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Background="{DynamicResource CardBrush}"
+        FontFamily="{DynamicResource AppFont}"
+        Foreground="{DynamicResource TextBrush}"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Border Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0"
+                  Margin="16,12,10,12"
+                  Background="Transparent"
+                  MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <controls:ServiceIcon Service="yandex"
+                           Width="26" Height="26"
+                           VerticalAlignment="Center" />
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Вход в Яндекс Музыку"
+                                   FontSize="{DynamicResource FontSize15}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="Пароль вводится только на сайте Яндекса"
+                                   FontSize="{DynamicResource FontSize10_5}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Width="30" Height="30"
+                        Padding="0"
+                        Margin="0,0,2,0"
+                        Style="{StaticResource LinkButton}"
+                        ToolTip="Обновить страницу"
+                        Click="Reload_Click">
+                    <TextBlock Text="&#xE72C;"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize13}"
+                               Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button Grid.Column="2"
+                        Width="30" Height="30"
+                        Padding="0"
+                        Style="{StaticResource LinkButton}"
+                        ToolTip="Закрыть"
+                        Click="Cancel_Click">
+                    <controls:PlayerIcon Kind="Close" Width="12" Height="12"
+                                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="0"
+                    Height="1"
+                    VerticalAlignment="Bottom"
+                    Background="{DynamicResource LineBrush}"
+                    Opacity="0.5" />
+
+            <Border Grid.Row="1" ClipToBounds="True" Background="White">
+                <Grid>
+                    <wv2:WebView2 x:Name="Browser" />
+
+                    <Border x:Name="ErrorPanel"
+                            Visibility="Collapsed"
+                            Background="{DynamicResource CardBrush}"
+                            Padding="28">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420">
+                            <TextBlock x:Name="ErrorText"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       FontSize="{DynamicResource FontSize13}"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Text="Если встроенный вход недоступен, закройте это окно и используйте кнопку «Ввести токен вручную»."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2"
+                    Padding="16,10,14,12"
+                    Background="{DynamicResource SoftBrush}"
+                    BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="0,1,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="StatusText"
+                                   Text="Загрузка страницы Яндекса…"
+                                   FontSize="{DynamicResource FontSize11_5}"
+                                   Foreground="{DynamicResource MutedBrush}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="ZOC не видит и не сохраняет ваш пароль — после входа он получает только токен доступа."
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="Отмена"
+                            Style="{StaticResource GhostButton}"
+                            Padding="14,7"
+                            VerticalAlignment="Center"
+                            Click="Cancel_Click" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

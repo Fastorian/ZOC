@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Zoc.App</RootNamespace>
+    <AssemblyName>ZOC</AssemblyName>
+    <Version>2.0.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\zoc.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>ru</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zoc.Core\Zoc.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\Services\*.png" />
+    <Resource Include="Assets\zoc.png" />
+    <!-- В компактной сборке (EmbedTgProxy=false) 18-МБ helper лежит рядом с ZOC.exe. -->
+    <EmbeddedResource Include="Assets\TgWsProxyConsole.exe" Condition="'$(EmbedTgProxy)' != 'false'" />
+    <EmbeddedResource Include="Assets\TgWsProxy.LICENSE.txt" />
+    <!-- WPF Popup loads this assembly dynamically; embed it for single-file builds. -->
+    <EmbeddedResource Include="Assets\Accessibility.dll" LogicalName="Zoc.App.Assets.Accessibility.dll" />
+    <!-- Служба Telegram: для framework-dependent сборки — лёгкий exe (~170 КБ),
+         для self-contained — автономный exe (~11 МБ). Выбор по свойству SelfContained. -->
+    <EmbeddedResource Include="Assets\ZocTgService.exe" Condition="'$(SelfContained)' != 'true'" />
+    <EmbeddedResource Include="Assets\ZocTgService.selfcontained.exe" LogicalName="Zoc.App.Assets.ZocTgService.exe" Condition="'$(SelfContained)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Direct3D9" Version="4.2.0" />
+    <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
+  </ItemGroup>
+
+  <!-- Убираем из публикации файлы, которые нужны только для отладки,
+       символов, не-x64 платформ и WinForms. На работу приложения они не влияют. -->
+  <Target Name="RemoveUnusedPublishFiles" BeforeTargets="_ComputeFilesToBundle" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <_UnusedPublishFile Include="@(ResolvedFileToPublish)" Condition="&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'createdump.exe' Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'mscordaccore.dll' Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'mscordbi.dll' Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'Microsoft.DiaSymReader.Native.amd64.dll' Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'Dia2Lib.dll' Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('msdia140.dll')) Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'TraceReloggerLib.dll' Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('Microsoft.VisualBasic.Forms')) Or&#xA;                            '%(ResolvedFileToPublish.RelativePath)' == 'System.Drawing.Design.dll' Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('System.Windows.Forms')) Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('Microsoft.Web.WebView2.WinForms.dll')) Or&#xA;                            ($([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('Microsoft.Web.WebView2')) And $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.xml'))) Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('mscordaccore_')) Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('x86\')) Or&#xA;                            $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('arm64\'))" />
+      <ResolvedFileToPublish Remove="@(_UnusedPublishFile)" />
+    </ItemGroup>
+  </Target>
+
+
+
+</Project>
+
+
+

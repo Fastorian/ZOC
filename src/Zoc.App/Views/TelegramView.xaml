@@ -1,0 +1,668 @@
+﻿<UserControl x:Class="Zoc.App.Views.TelegramView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             FontFamily="{DynamicResource AppFont}">
+
+    <UserControl.Resources>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+        <StackPanel Margin="0,2,0,24">
+
+            <!-- ======================= Hero ======================= -->
+            <Border Style="{StaticResource HeroCard}">
+                <Grid>
+                    <StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource HeroIconBadge}">
+                                <TextBlock Text="&#xE724;" Style="{StaticResource HeroGlyph}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="0">
+                                <TextBlock Text="Telegram WebSocket-прокси"
+                                           Style="{StaticResource HeroTitle}"
+                                           ToolTip="Локальный MTProto-прокси для Telegram. Ускоряет медиа и помогает со звонками." />
+                                <TextBlock Text="Локальный MTProto-прокси: быстрые медиа, стабильные звонки и работа после закрытия ZOC в режиме службы."
+                                           Style="{StaticResource HeroSubtitle}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                                <Button Content="Проект"
+                                        Style="{StaticResource LinkButton}"
+                                        Command="{Binding OpenProjectCommand}"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,4,0" />
+                                <Button Style="{StaticResource IconSquareButton}"
+                                        Command="{Binding RefreshCommand}"
+                                        AutomationProperties.Name="Обновить состояние прокси"
+                                        ToolTip="Обновить состояние прокси">
+                                    <TextBlock Text="&#xE72C;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize14}"
+                                               Foreground="{DynamicResource MutedBrush}" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Плитка состояния -->
+                        <Border Background="{DynamicResource SoftBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource TileRadius}"
+                                Padding="15,13"
+                                Margin="0,15,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Grid Width="22" Height="22" VerticalAlignment="Top" Margin="0,3,12,0">
+                                        <Ellipse Width="11" Height="11"
+                                                 Fill="{Binding StatusDotBrush}"
+                                                 HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding StatusText}"
+                                               FontSize="{DynamicResource FontSize22}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{Binding StatusBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Border Style="{StaticResource MetaChip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Адрес: " Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding AddressText, Mode=OneWay}"
+                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource MetaChip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="PID: " Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding PidText, Mode=OneWay}"
+                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource MetaChip}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Работает: " Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding UptimeText, Mode=OneWay}"
+                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Ссылка -->
+                        <Grid Margin="0,13,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Ссылка"
+                                       Style="{StaticResource Caption}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0" />
+                            <TextBox Grid.Column="1"
+                                     Style="{StaticResource InputBox}"
+                                     Height="34"
+                                     IsReadOnly="True"
+                                     Text="{Binding Link, Mode=OneWay}" />
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource IconSquareButton}"
+                                    Command="{Binding CopyLinkCommand}"
+                                    AutomationProperties.Name="Скопировать ссылку"
+                                    ToolTip="Скопировать ссылку"
+                                    Margin="8,0,0,0">
+                                <TextBlock Text="&#xE8C8;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize14}"
+                                           Foreground="{DynamicResource MutedBrush}" />
+                            </Button>
+                        </Grid>
+
+                        <!-- Действия -->
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button
+                                    Style="{StaticResource AccentButton}"
+                                    Command="{Binding StartCommand}"
+                                    IsEnabled="{Binding CanStart}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,7,0" />
+                                    <TextBlock Text="Запустить" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                    Content="Остановить"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding StopCommand}"
+                                    IsEnabled="{Binding CanStop}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6" />
+                            <Button
+                                    Content="Перезапустить"
+                                    Style="{StaticResource GhostButton}"
+                                    Command="{Binding RestartCommand}"
+                                    IsEnabled="{Binding CanRestart}"
+                                    Height="38"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6" />
+                            <Button Content="Открыть в Telegram"
+                                    Style="{StaticResource LinkButton}"
+                                    Command="{Binding OpenTelegramCommand}"
+                                    Padding="8,8"
+                                    Margin="0,0,6,6" />
+                            <Button Content="Открыть лог"
+                                    Style="{StaticResource LinkButton}"
+                                    Command="{Binding OpenLogsCommand}"
+                                    Padding="8,8"
+                                    Margin="0,0,0,6" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================= Служба Windows ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                            <TextBlock Text="&#xE7EF;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" MinWidth="0">
+                            <TextBlock Text="Служба Windows"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Служба, которая держит Telegram-прокси запущенным после закрытия ZOC." />
+                            <TextBlock Text="Держит Telegram-прокси запущенным после закрытия ZOC и стартует вместе с Windows. Установка и удаление требуют прав администратора."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,16,0" />
+                        </StackPanel>
+
+                        <Border Grid.Column="2" Style="{StaticResource MetaChip}" VerticalAlignment="Top" Margin="0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7"
+                                         Fill="{Binding ServiceStatusBrush}"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding ServiceStatusText}"
+                                           Foreground="{Binding ServiceStatusBrush}"
+                                           FontSize="{DynamicResource FontSize11_5}"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <WrapPanel Margin="43,12,0,0">
+                        <Button
+                                Content="Установить службу"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding InstallServiceCommand}"
+                                Padding="14,7"
+                                Margin="0,0,8,6"
+                                Visibility="{Binding CanInstallService, Converter={StaticResource BoolToVis}}" />
+                        <Button
+                                Content="Удалить службу"
+                                Style="{StaticResource DangerButton}"
+                                Command="{Binding RemoveServiceCommand}"
+                                ToolTip="Удалить службу Windows Telegram-прокси"
+                                Padding="14,7"
+                                Margin="0,0,8,6"
+                                Visibility="{Binding CanRemoveService, Converter={StaticResource BoolToVis}}" />
+                    </WrapPanel>
+
+                    <Border Background="{DynamicResource SoftBrush}"
+                            BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource TileRadius}"
+                            Padding="12,9"
+                            Margin="43,6,0,0"
+                            Visibility="{Binding CanRemoveService, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Пока служба установлена, кнопки «Запустить», «Остановить» и «Перезапустить» управляют ею."
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Пресеты ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <TextBlock Text="&#xE8F3;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Пресеты Telegram"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Готовые наборы сетевых параметров. Начните с Light, если не знаете, что выбрать." />
+                            <TextBlock Text="Если Telegram не подключается — попробуйте по порядку от Light к Maximum."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Пресет меняет буфер, пул соединений, CF-фолбэк, HTTP/2 и режим CF :80, затем перезапускает прокси или службу."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="43,8,0,0" />
+
+                    <ItemsControl ItemsSource="{Binding Presets}" Margin="43,11,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Name}"
+                                        ToolTip="{Binding Hint}"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="15,7"
+                                        Margin="0,0,8,7"
+                                        Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Name}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Настройки прокси ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                            <controls:PlayerIcon Kind="Settings" Width="16" Height="16"
+                                                 Stroke="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Настройки прокси"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Адрес, порт, секрет и буферы локального Telegram-прокси." />
+                            <TextBlock Text="Хост, порт, секрет и дополнительные параметры. Сохранение при запущенном прокси перезапустит его."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Базовое подключение -->
+                    <Border Style="{StaticResource Tile}" Padding="14,12" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="ПОДКЛЮЧЕНИЕ" Style="{StaticResource FieldLabel}" />
+                            <Grid x:Name="BasicFieldsGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="BasicCol0" Width="*" />
+                                    <ColumnDefinition x:Name="BasicCol1" Width="12" />
+                                    <ColumnDefinition x:Name="BasicCol2" Width="130" />
+                                    <ColumnDefinition x:Name="BasicCol3" Width="12" />
+                                    <ColumnDefinition x:Name="BasicCol4" Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition x:Name="BasicRow0" Height="Auto" />
+                                    <RowDefinition x:Name="BasicRow1" Height="0" />
+                                    <RowDefinition x:Name="BasicRow2" Height="0" />
+                                    <RowDefinition x:Name="BasicRow3" Height="0" />
+                                    <RowDefinition x:Name="BasicRow4" Height="0" />
+                                </Grid.RowDefinitions>
+                                <StackPanel x:Name="HostBlock" Grid.Column="0">
+                                    <TextBlock Text="Хост" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource InputBox}" Height="34"
+                                             Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel x:Name="PortBlock" Grid.Column="2">
+                                    <TextBlock Text="Порт" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource InputBox}" Height="34"
+                                             Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel x:Name="FakeTlsBlock" Grid.Column="4">
+                                    <TextBlock Text="Fake TLS домен (необязательно)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource InputBox}" Height="34"
+                                             Text="{Binding FakeTls, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="SecretBuffersGrid" Margin="0,11,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="SecretCol0" Width="2*" />
+                                    <ColumnDefinition x:Name="SecretCol1" Width="14" />
+                                    <ColumnDefinition x:Name="SecretCol2" Width="3*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition x:Name="SecretRow0" Height="Auto" />
+                                    <RowDefinition x:Name="SecretRow1" Height="0" />
+                                    <RowDefinition x:Name="SecretRow2" Height="0" />
+                                </Grid.RowDefinitions>
+                                <StackPanel x:Name="SecretBlock" Grid.Column="0">
+                                    <TextBlock Text="Секрет (32 hex)" Style="{StaticResource FieldLabel}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Style="{StaticResource InputBox}" Height="34"
+                                                 Text="{Binding Secret, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Grid.Column="1" Content="Сгенерировать"
+                                                Style="{StaticResource GhostButton}"
+                                                Command="{Binding GenerateSecretCommand}"
+                                                Margin="8,0,0,0" Padding="12,6" />
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel x:Name="BuffersBlock" Grid.Column="2">
+                                    <TextBlock Text="Буферы и пул" Style="{StaticResource FieldLabel}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Буфер, КБ" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox Style="{StaticResource InputBox}" Height="34"
+                                                     Text="{Binding BufferKb, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Пул соединений" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox Style="{StaticResource InputBox}" Height="34"
+                                                     Text="{Binding PoolSize, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Text="Лог, МБ" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                                            <TextBox Style="{StaticResource InputBox}" Height="34"
+                                                     Text="{Binding LogMaxMb, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Маршрутизация -->
+                    <Border Style="{StaticResource Tile}" Padding="14,12" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="МАРШРУТИЗАЦИЯ И ДОМЕНЫ" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Text="DC → IP (по одному на строку, например 2:149.154.167.220)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Style="{StaticResource InputBox}" Height="76" Margin="0,0,0,0"
+                                     AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSize12}"
+                                     Text="{Binding DcIps, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Grid x:Name="DomainsGrid" Margin="0,11,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="DomainsCol0" Width="*" />
+                                    <ColumnDefinition x:Name="DomainsCol1" Width="12" />
+                                    <ColumnDefinition x:Name="DomainsCol2" Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition x:Name="DomainsRow0" Height="Auto" />
+                                    <RowDefinition x:Name="DomainsRow1" Height="0" />
+                                    <RowDefinition x:Name="DomainsRow2" Height="0" />
+                                </Grid.RowDefinitions>
+                                <StackPanel x:Name="CfDomainsBlock" Grid.Column="0">
+                                    <TextBlock Text="Свои CF-домены (через запятую или с новой строки)" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource InputBox}" Height="56"
+                                             AcceptsReturn="True" TextWrapping="NoWrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             Text="{Binding CfDomains, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel x:Name="WorkerDomainsBlock" Grid.Column="2">
+                                    <TextBlock Text="Cloudflare Worker-домены" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Style="{StaticResource InputBox}" Height="56"
+                                             AcceptsReturn="True" TextWrapping="NoWrap"
+                                             VerticalScrollBarVisibility="Auto"
+                                             Text="{Binding WorkerDomains, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Флаги -->
+                    <Border Style="{StaticResource Tile}" Padding="13,10" Margin="0,10,0,0">
+                        <WrapPanel>
+                            <CheckBox Content="CF Proxy" IsChecked="{Binding CfProxy, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="HTTP/2" IsChecked="{Binding H2, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="Разрешить без TLS" IsChecked="{Binding NoSecure, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="Подробный лог" IsChecked="{Binding Verbose, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="Тестовые DC" IsChecked="{Binding ForceTestDc, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="PROXY protocol" IsChecked="{Binding ProxyProtocol, Mode=TwoWay}" Margin="0,3,18,3" />
+                            <CheckBox Content="Запускать вместе с ZOC" IsChecked="{Binding AutoStart, Mode=TwoWay}" Margin="0,3,0,3" />
+                        </WrapPanel>
+                    </Border>
+
+                    <WrapPanel Margin="0,13,0,0">
+                        <Button
+                                Content="Сохранить и перезапустить"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding SaveCommand}"
+                                Height="38"
+                                Padding="16,8"
+                                Margin="0,0,10,6" />
+                        <Button Content="Обновить"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding RefreshCommand}"
+                                Padding="8,8"
+                                Margin="0,0,8,6" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Как подключить ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <TextBlock Text="&#xE9CE;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Как подключить"
+                                       Style="{StaticResource SectionTitle}"
+                                       ToolTip="Пошаговая инструкция, как подключить ссылку прокси в Telegram." />
+                            <TextBlock Text="Четыре шага до быстрого Telegram — или ручная настройка, если удобнее."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Style="{StaticResource Tile}" Padding="13,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="1" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Запустите прокси" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Нажмите «Запустить» вверху страницы."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="31,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource Tile}" Padding="13,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="2" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Откройте ссылку" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Нажмите «Открыть в Telegram» — Telegram сам предложит подключить прокси."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="31,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="2" Style="{StaticResource Tile}" Padding="13,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="3" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Если ссылка не открылась" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="Скопируйте ссылку кнопкой рядом с полем, отправьте её в «Избранное» в Telegram и откройте."
+                                           Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="31,5,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Tile}" Padding="13,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="4" FontSize="{DynamicResource FontSize11}" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentDarkBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="Вручную" FontWeight="SemiBold" FontSize="{DynamicResource FontSize12_5}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="31,5,0,0">
+                                    <Run Text="Настройки → Продвинутые настройки → Тип подключения → Прокси → MTProto, сервер 127.0.0.1, порт " />
+                                    <Run Text="{Binding Port, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text=", секрет ниже." />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="Если не загружаются фото и видео, оставьте в DC → IP только 4:149.154.167.220 или очистите поле."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="0,11,0,0" />
+
+                    <Grid Margin="0,11,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Секрет для Telegram"
+                                   Style="{StaticResource FieldLabel}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
+                        <TextBox Grid.Column="1" Style="{StaticResource InputBox}" Height="34"
+                                 IsReadOnly="True"
+                                 Text="{Binding LinkSecret, Mode=OneWay}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource IconSquareButton}"
+                                Command="{Binding CopySecretCommand}"
+                                AutomationProperties.Name="Скопировать секрет"
+                                ToolTip="Скопировать секрет"
+                                Margin="8,0,0,0">
+                            <TextBlock Text="&#xE8C8;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize14}"
+                                       Foreground="{DynamicResource MutedBrush}" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Журнал ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource SectionIconBadge}">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <TextBlock Text="Журнал прокси"
+                                       ToolTip="Сообщения и ошибки работы Telegram-прокси."
+                                       Style="{StaticResource SectionTitle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="Открыть файл лога"
+                                Style="{StaticResource LinkButton}"
+                                Command="{Binding OpenLogsCommand}"
+                                VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="bad handshake — клиент подключился с другим секретом; CF WebSocket — перебор резервных доменов. Это служебные сообщения, а не ошибки ZOC."
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="43,6,0,0" />
+                    <TextBox Style="{StaticResource EditorBox}" Height="200" Margin="43,11,0,0"
+                             IsReadOnly="True" AcceptsReturn="True"
+                             TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto"
+                             FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSize11_5}"
+                             Text="{Binding LogText, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

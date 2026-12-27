@@ -1,0 +1,860 @@
+<UserControl x:Class="Zoc.App.Views.GamesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             xmlns:views="clr-namespace:Zoc.App.Views"
+             FontFamily="{DynamicResource AppFont}"
+             PreviewKeyDown="GamesView_PreviewKeyDown">
+
+    <UserControl.Resources>
+
+        <Style x:Key="GameTileItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CompactSubTabItem" TargetType="ListBoxItem" BasedOn="{StaticResource SubTabItem}">
+            <Setter Property="Margin" Value="0,0,3,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent"
+                                CornerRadius="{DynamicResource SmallRadius}" Padding="9,3">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="Transparent" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDarkBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IconGhostButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Активная игровая сессия -->
+        <Border Grid.Row="0"
+                Style="{StaticResource HeroCard}"
+                Margin="0,0,0,8"
+                Visibility="{Binding IsGameSessionActive, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Игровой обход активен"
+                               FontSize="{DynamicResource FontSize13}"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding GameSessionText}"
+                               Style="{StaticResource Caption}"
+                               TextWrapping="Wrap"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Остановить обход"
+                        Style="{StaticResource GhostButton}"
+                        Command="{Binding StopBypassCommand}"
+                        VerticalAlignment="Center"
+                        Margin="12,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Панель инструментов библиотеки -->
+        <Border Grid.Row="1" Style="{StaticResource HeroCard}" Padding="16,14" Margin="0,0,0,10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ToolbarSearchColumn" Width="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid x:Name="ToolbarSearchHost"
+                  Grid.Row="0"
+                  Grid.Column="0"
+                  Grid.ColumnSpan="1"
+                  Height="34"
+                  VerticalAlignment="Center"
+                  Margin="0,0,8,0">
+                <TextBox x:Name="GameSearch"
+                         AutomationProperties.Name="Поиск по названию"
+                         Height="34"
+                         Style="{StaticResource InputBox}"
+                         Padding="31,3,30,3"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="&#xE721;"
+                           FontFamily="{StaticResource GlyphFont}"
+                           FontSize="{DynamicResource FontSize12}"
+                           Foreground="{DynamicResource MutedBrush}"
+                           Margin="11,0,0,0"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"
+                           IsHitTestVisible="False" />
+                <TextBlock Text="Поиск по названию · Ctrl+F"
+                           Margin="32,0,8,0"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False"
+                           FontSize="{DynamicResource FontSize12}"
+                           Foreground="{DynamicResource MutedBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=GameSearch}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <Button HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Width="26" Height="26"
+                        Padding="0"
+                        Margin="0,0,3,0"
+                        Command="{Binding ClearSearchCommand}"
+                        ToolTip="Очистить поиск"
+                        AutomationProperties.Name="Очистить поиск">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PlayerIconButton}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=GameSearch}" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <TextBlock Text="&#xE711;"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize10}"
+                               Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+            </Grid>
+
+            <Border x:Name="ToolbarFiltersBorder"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Style="{StaticResource Tile}"
+                    Background="{DynamicResource SoftBrush}"
+                    Padding="3,2"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,0,8,0">
+                <controls:AnimatedSubTabList x:Name="LauncherFilterList"
+                         Style="{StaticResource AnimatedSubTabListStyle}"
+                         ItemContainerStyle="{StaticResource CompactSubTabItem}"
+                         VerticalAlignment="Center"
+                         SelectedIndex="0"
+                         SelectionChanged="LauncherFilter_SelectionChanged">
+                    <ListBoxItem Tag="all">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Все" />
+                            <TextBlock Text="{Binding AllGamesCount}" Margin="5,0,0,0" Opacity="0.6"
+                                       FontSize="{DynamicResource FontSize10_5}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="steam">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Steam" />
+                            <TextBlock Text="{Binding SteamGamesCount}" Margin="5,0,0,0" Opacity="0.6"
+                                       FontSize="{DynamicResource FontSize10_5}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="epic">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Epic" />
+                            <TextBlock Text="{Binding EpicGamesCount}" Margin="5,0,0,0" Opacity="0.6"
+                                       FontSize="{DynamicResource FontSize10_5}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="custom">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Свои" />
+                            <TextBlock Text="{Binding CustomGamesCount}" Margin="5,0,0,0" Opacity="0.6"
+                                       FontSize="{DynamicResource FontSize10_5}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="other">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Другие" />
+                            <TextBlock Text="{Binding OtherGamesCount}" Margin="5,0,0,0" Opacity="0.6"
+                                       FontSize="{DynamicResource FontSize10_5}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ListBoxItem>
+                </controls:AnimatedSubTabList>
+            </Border>
+
+            <StackPanel x:Name="ToolbarActionsPanel"
+                        Grid.Row="0"
+                        Grid.Column="3"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Button Style="{StaticResource IconSquareButton}"
+                        Command="{Binding RefreshCommand}"
+                        AutomationProperties.Name="Обновить библиотеку"
+                        ToolTip="Обновить библиотеку"
+                        Margin="0,0,8,0">
+                    <TextBlock Text="&#xE72C;"
+                               FontFamily="{StaticResource GlyphFont}"
+                               FontSize="{DynamicResource FontSize14}"
+                               Foreground="{DynamicResource MutedBrush}" />
+                </Button>
+                <Button
+                        Style="{StaticResource AccentButton}"
+                        Command="{Binding AddGameCommand}"
+                        Height="34"
+                        Padding="13,5">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;"
+                                   FontFamily="{StaticResource GlyphFont}"
+                                   FontSize="{DynamicResource FontSize11}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,6,0" />
+                        <TextBlock Text="Добавить игру" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+        </Border>
+
+        <!-- Переключатель для узкого окна -->
+        <controls:AnimatedSubTabList x:Name="NarrowTabs"
+                 Grid.Row="2"
+                 Style="{StaticResource AnimatedSubTabListStyle}"
+                 ItemContainerStyle="{StaticResource CompactSubTabItem}"
+                 Visibility="Collapsed"
+                 HorizontalAlignment="Left"
+                 SelectedIndex="0"
+                 Margin="0,0,0,8"
+                 SelectionChanged="NarrowTab_SelectionChanged">
+            <ListBoxItem Content="Библиотека" Tag="library" />
+            <ListBoxItem Content="Оптимизация" Tag="optimizer" />
+        </controls:AnimatedSubTabList>
+
+        <!-- Две колонки: библиотека и настройки обхода -->
+        <Grid x:Name="GamesColumnsGrid" Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="GamesLeftColumnDef" Width="3*" />
+                <ColumnDefinition x:Name="GamesRightColumnDef" Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Слева: библиотека игр -->
+            <Border x:Name="GamesLeftColumn" Grid.Column="0" Style="{StaticResource SectionCard}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}">
+                                <TextBlock Text="&#xE8F1;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Мои игры" Style="{StaticResource SectionTitle}"
+                                                   VerticalAlignment="Center" />
+                                        <controls:HelpBadge
+                                                            ToolTip="Библиотека игр: поиск, фильтры по лаунчерам, запуск и действия по правому клику."
+                                                            VerticalAlignment="Center"
+                                                            Margin="6,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding FilteredCount}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentDarkBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="7,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding StatusText}"
+                                           Style="{StaticResource Caption}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,3,0,0"
+                                           ToolTip="{Binding StatusText}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Grid.Column="1"
+
+                                Content="{Binding SortLabel, StringFormat='{}{0} ▾'}"
+                                Style="{StaticResource GhostButton}"
+                                Padding="11,5"
+                                Click="Sort_Click"
+                                ToolTip="Сортировка списка"
+                                VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                        <ListBox x:Name="GamesList"
+                                 ItemsSource="{Binding GamesView}"
+                                 SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
+                                 IsSynchronizedWithCurrentItem="False"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource GameTileItem}"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 PreviewMouseRightButtonDown="GamesList_PreviewMouseRightButtonDown"
+                                 MouseDoubleClick="Games_DoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,6"
+                                            Padding="9,8"
+                                            BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource TileBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                                                <Setter Property="CornerRadius" Value="{DynamicResource SmallRadius}" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                 Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="112" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Width="3"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Stretch"
+                                                    Margin="-9,2,0,2"
+                                                    CornerRadius="2"
+                                                    Background="{DynamicResource AccentBrush}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Opacity" Value="0" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                                <Setter Property="Opacity" Value="1" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+
+                                            <Button Width="112" Height="63"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    Padding="0"
+                                                    Cursor="Hand"
+                                                    Focusable="False"
+                                                    ToolTip="Запустить игру"
+                                                    Command="{Binding DataContext.LaunchGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <ContentPresenter />
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                                <Grid>
+                                                    <Border CornerRadius="{DynamicResource SmallRadius}"
+                                                            Background="{DynamicResource SoftBrush}"
+                                                            ClipToBounds="True">
+                                                        <Grid>
+                                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                <TextBlock Text="&#xE7FC;"
+                                                                           FontFamily="{StaticResource GlyphFont}"
+                                                                           FontSize="{DynamicResource FontSize20}"
+                                                                           HorizontalAlignment="Center"
+                                                                           Foreground="{DynamicResource MutedBrush}"
+                                                                           Opacity="0.65" />
+                                                                <TextBlock Text="{Binding Initial}"
+                                                                           FontSize="{DynamicResource FontSize10_5}" FontWeight="SemiBold"
+                                                                           HorizontalAlignment="Center"
+                                                                           Foreground="{DynamicResource MutedBrush}"
+                                                                           Opacity="0.8"
+                                                                           Margin="0,2,0,0" />
+                                                            </StackPanel>
+                                                            <Image Source="{Binding Cover}"
+                                                                   Stretch="UniformToFill"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                                        </Grid>
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
+
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontSize="{DynamicResource FontSize13_5}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource TextBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding Name}" />
+                                                    <Button Grid.Column="1"
+                                                            Width="26" Height="26"
+                                                            Padding="0"
+                                                            Margin="4,0,0,0"
+                                                            Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip="В избранное / убрать из избранного"
+                                                            AutomationProperties.Name="В избранное">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PlayerIconButton}">
+                                                                <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                                <Setter Property="Opacity" Value="0" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                        <Setter Property="Opacity" Value="1" />
+                                                                    </DataTrigger>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="Opacity" Value="1" />
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <controls:PlayerIcon Kind="Star"
+                                                                             Filled="{Binding IsFavorite}"
+                                                                             Width="15" Height="15"
+                                                                             Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                    </Button>
+                                                </Grid>
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding LauncherLabel}"
+                                                               Style="{StaticResource Caption}" />
+                                                    <Border Margin="8,0,0,0"
+                                                            Padding="7,1"
+                                                            BorderThickness="1"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="{Binding CoopHint}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Setter Property="Background" Value="{DynamicResource DangerBgBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                                                                <Setter Property="CornerRadius" Value="{DynamicResource SmallRadius}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding CoopStatus}" Value="found">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                        <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding CoopStatus}" Value="notfound">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding CoopBadgeText}"
+                                                                   FontSize="{DynamicResource FontSize9_5}"
+                                                                   FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding CoopStatus}" Value="found">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                    <Border Margin="6,0,0,0"
+                                                            Padding="7,1"
+                                                            BorderThickness="1"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="{Binding ModsHint}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                                                                <Setter Property="CornerRadius" Value="{DynamicResource SmallRadius}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ModsStatus}" Value="all">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ModsStatus}" Value="thunderstore">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ModsStatus}" Value="nexus">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ModsStatus}" Value="notfound">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                        <Setter Property="Background" Value="{DynamicResource SoftBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding ModsStatus}" Value="key">
+                                                                        <Setter Property="Visibility" Value="Visible" />
+                                                                        <Setter Property="Background" Value="{DynamicResource WarningBgBrush}" />
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding ModsBadgeText}"
+                                                                   FontSize="{DynamicResource FontSize9_5}"
+                                                                   FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding ModsStatus}" Value="notfound">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding ModsStatus}" Value="key">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                    <Border Margin="6,0,0,0"
+                                                            Padding="7,1"
+                                                            BorderThickness="1"
+                                                            VerticalAlignment="Center"
+                                                            Background="{DynamicResource WarningBgBrush}"
+                                                            BorderBrush="{DynamicResource WarningBrush}"
+                                                            CornerRadius="{DynamicResource SmallRadius}"
+                                                            ToolTip="ZOC ищет сетевые адреса этой игры — обычно это занимает несколько секунд"
+                                                            Visibility="{Binding IsAddressSearching, Converter={StaticResource BoolToVis}}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="5" Height="5"
+                                                                     Fill="{DynamicResource WarningBrush}"
+                                                                     VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding AddressSearchText}"
+                                                                       FontSize="{DynamicResource FontSize9_5}"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource WarningBrush}"
+                                                                       Margin="5,0,0,0" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <StackPanel Orientation="Horizontal"
+                                                                Margin="10,0,0,0"
+                                                                Visibility="{Binding IsBypassActive, Converter={StaticResource BoolToVis}}">
+                                                        <Ellipse Width="6" Height="6"
+                                                                 Fill="{DynamicResource SuccessBrush}"
+                                                                 VerticalAlignment="Center" />
+                                                        <TextBlock Text="обход активен"
+                                                                   FontSize="{DynamicResource FontSize10_5}"
+                                                                   Foreground="{DynamicResource SuccessBrush}"
+                                                                   Margin="5,0,0,0" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    MaxWidth="360"
+                                    Visibility="{Binding IsGamesEmpty, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Ничего не найдено. Измените запрос или фильтр."
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedBrush}" />
+                            <Button Content="Сбросить фильтры"
+                                    Style="{StaticResource GhostButton}"
+                                    Padding="14,7"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,12,0,0"
+                                    Click="ResetFilters_Click" />
+                        </StackPanel>
+
+                        <Border Panel.ZIndex="10"
+                                Background="{DynamicResource TileBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ListState}" Value="loading">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ListState}" Value="error">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        MaxWidth="420">
+                                <ProgressBar Height="5"
+                                             IsIndeterminate="True"
+                                             Foreground="{DynamicResource AccentBrush}"
+                                             Background="{DynamicResource SoftBrush}">
+                                    <ProgressBar.Style>
+                                        <Style TargetType="ProgressBar">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ListState}" Value="error">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ProgressBar.Style>
+                                </ProgressBar>
+                                <TextBlock Text="{Binding StateMessage}"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           Margin="0,12,0,0" />
+                                <Button Content="Повторить"
+                                        Padding="14,7"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,14,0,0"
+                                        Command="{Binding RefreshCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ListState}" Value="loading">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Действия выбранной игры -->
+                    <Border Grid.Row="3"
+                            Style="{StaticResource Tile}"
+                            Background="{DynamicResource SoftBrush}"
+                            Margin="0,10,0,0"
+                            Padding="12,10"
+                            Visibility="{Binding IsGamesEmpty, Converter={StaticResource InverseBoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedGameText}"
+                                       FontSize="{DynamicResource FontSize12_5}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       Margin="1,0,0,0"
+                                       ToolTip="{Binding SelectedGameText}" />
+
+                            <WrapPanel HorizontalAlignment="Left"
+                                       Margin="0,8,0,0"
+                                       VerticalAlignment="Center">
+                                <Button Style="{StaticResource AccentButton}"
+                                        Height="34"
+                                        Padding="14,6"
+                                        Margin="0,0,6,6"
+                                        Command="{Binding LaunchWithBypassCommand}"
+                                        ToolTip="Запустить выбранную игру и временно включить обход">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;"
+                                                   FontFamily="{StaticResource GlyphFont}"
+                                                   FontSize="{DynamicResource FontSize11}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,7,0" />
+                                        <TextBlock Text="Запустить с обходом" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Content="С CO-OP"
+                                        Style="{StaticResource GhostButton}"
+                                        Height="34"
+                                        Padding="11,6"
+                                        FontSize="{DynamicResource FontSize11_5}"
+                                        Margin="0,0,6,6"
+                                        Visibility="{Binding CanLaunchCoop, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="Найден CO-OP мод — запустить игру с ним"
+                                        Click="CoopLaunch_Click" />
+                                <Button Content="С модами"
+                                        Style="{StaticResource GhostButton}"
+                                        Height="34"
+                                        Padding="11,6"
+                                        FontSize="{DynamicResource FontSize11_5}"
+                                        Margin="0,0,6,6"
+                                        IsEnabled="{Binding CanLaunchMods}"
+                                        ToolTip="Запустить игру с включёнными модами; если модов нет — открыть окно модов"
+                                        Click="ModsLaunch_Click" />
+                                <Button Content="Ещё ▾"
+                                        Style="{StaticResource GhostButton}"
+                                        Height="34"
+                                        Padding="11,6"
+                                        FontSize="{DynamicResource FontSize11_5}"
+                                        Margin="0,0,0,6"
+                                        Click="SelectedGameMenu_Click"
+                                        ToolTip="Другие действия с выбранной игрой">
+                                    <Button.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                            <MenuItem Header="Запустить без обхода" Command="{Binding LaunchCommand}" />
+                                            <MenuItem Header="Запустить с тестированием" Command="{Binding LaunchWithTestingCommand}" />
+                                            <Separator />
+                                            <MenuItem Header="Открыть папку игры" Command="{Binding OpenFolderCommand}" />
+                                            <MenuItem Header="В избранное / убрать из избранного"
+                                                      Command="{Binding ToggleFavoriteCommand}"
+                                                      CommandParameter="{Binding SelectedGame}" />
+                                            <MenuItem Header="Удалить из библиотеки"
+                                                      Command="{Binding RemoveGameCommand}"
+                                                      Visibility="{Binding IsCustomSelected, Converter={StaticResource BoolToVis}}" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Справа: стратегия и автооптимизация -->
+            <Grid x:Name="GamesRightColumn" Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource SectionCard}" Padding="16,14">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}">
+                                <TextBlock Text="&#xE945;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Стратегия для игр" Style="{StaticResource SectionTitle}"
+                                                   VerticalAlignment="Center" />
+                                        <controls:HelpBadge
+                                                            ToolTip="Профиль стратегии, который применяется при запуске игры с обходом."
+                                                            VerticalAlignment="Center"
+                                                            Margin="6,0,0,0" />
+                                    </StackPanel>
+                                    <Border Background="{DynamicResource AccentSoftBrush}"
+                                            BorderBrush="{DynamicResource AccentBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="999"
+                                            Padding="7,1"
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding GameStrategyRecommended, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="рекомендуется"
+                                                   FontSize="{DynamicResource FontSize9_5}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentDarkBrush}" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Профиль zapret для кнопки «Запустить с обходом»."
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button
+                                Style="{StaticResource GhostButton}"
+                                Padding="14,7"
+                                Height="38"
+                                Margin="43,10,0,0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                Click="Strategy_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding GameStrategy}" FontSize="{DynamicResource FontSize12_5}"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="&#xE70D;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize10}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="10,0,0,0" />
+                            </Grid>
+                        </Button>
+                        <TextBlock Text="{Binding GameStrategyHint}"
+                                   Style="{StaticResource Caption}"
+                                   TextWrapping="Wrap"
+                                   Margin="43,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <views:GameOptimizerView Grid.Row="1"
+                                         DataContext="{Binding Optimizer}"
+                                         Margin="0,8,0,0" />
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

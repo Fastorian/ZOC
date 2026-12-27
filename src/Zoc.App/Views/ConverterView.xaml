@@ -1,0 +1,1065 @@
+﻿<UserControl x:Class="Zoc.App.Views.ConverterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Zoc.App.Controls"
+             Foreground="{DynamicResource TextBrush}"
+             FontFamily="{DynamicResource AppFont}">
+
+    <UserControl.Resources>
+
+        <Style x:Key="PillList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="12,6" />
+                        <Setter Property="Margin" Value="0,0,4,0" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd"
+                                            Background="Transparent"
+                                            CornerRadius="{DynamicResource SmallRadius}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SoftPillItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="{DynamicResource SmallRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDarkBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SoftPillList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource SoftPillItem}" />
+        </Style>
+
+        <Style x:Key="GroupItem" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="{DynamicResource SmallRadius}"
+                                Padding="10,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Glyph}"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize15}"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Name}"
+                                           FontSize="{DynamicResource FontSize13}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="2"
+                                        Background="{DynamicResource SoftBrush}"
+                                        CornerRadius="7"
+                                        Padding="7,1"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding VisibleCount}"
+                                               FontSize="{DynamicResource FontSize11}"
+                                               Foreground="{DynamicResource TextBrush}"
+                                               Opacity="0.75" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SoftBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ConverterSwitch" TargetType="CheckBox">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track"
+                                Width="40"
+                                Height="20"
+                                CornerRadius="10"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                Background="{DynamicResource SoftBrush}">
+                            <Ellipse x:Name="Knob"
+                                     Width="12"
+                                     Height="12"
+                                     Fill="{DynamicResource MutedBrush}"
+                                     HorizontalAlignment="Left"
+                                     Margin="3,0,0,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccentBrush}" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ConverterSwitchButton" TargetType="Button">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Track"
+                                Width="40"
+                                Height="20"
+                                CornerRadius="10"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                Background="{DynamicResource SoftBrush}">
+                            <Ellipse x:Name="Knob"
+                                     Width="12"
+                                     Height="12"
+                                     Fill="{DynamicResource MutedBrush}"
+                                     HorizontalAlignment="Left"
+                                     Margin="3,0,0,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsVisible}" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccentBrush}" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,3,0" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectorRow" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="10,6" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVisible}" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SpacedCard" TargetType="Border" BasedOn="{StaticResource SectionCard}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="PresetCard" TargetType="Border" BasedOn="{StaticResource SectionCard}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,2,0,0"
+          HorizontalAlignment="Stretch">
+        <ScrollViewer x:Name="PageScroll"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,6,0">
+        <StackPanel Margin="0,0,0,24">
+
+        <Border Style="{StaticResource HeroCard}">
+            <Grid>
+                <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource HeroIconBadge}">
+                    <TextBlock Text="&#xE8B5;" Style="{StaticResource HeroGlyph}" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="0">
+                    <TextBlock Text="Конвертер"
+                               Style="{StaticResource HeroTitle}" />
+                    <TextBlock Text="{Binding EnabledHint}"
+                               Style="{StaticResource HeroSubtitle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="14,0,0,0">
+                    <Border Style="{StaticResource MetaChip}" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding EnabledLabel}"
+                                       FontSize="{DynamicResource FontSize11_5}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <CheckBox Style="{StaticResource ConverterSwitch}"
+                              IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                              VerticalAlignment="Center"
+                              AutomationProperties.Name="Включить или выключить конвертер" />
+                </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Style="{StaticResource Tile}"
+                Background="{DynamicResource SoftBrush}"
+                Padding="3,2"
+                Margin="0,12,0,0"
+                HorizontalAlignment="Left">
+            <ListBox Style="{StaticResource PillList}"
+                     ItemsSource="{Binding PageTabs}"
+                     SelectionChanged="PageTabs_SelectionChanged"
+                     SelectedItem="{Binding SelectedPageTab, Mode=TwoWay}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize12_5}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+            <Grid Margin="0,14,0,0">
+                <!-- ==================== круговое меню ==================== -->
+                <StackPanel x:Name="WheelPage" Visibility="{Binding IsWheelPage, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <TextBlock Text="&#xE8B5;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Круговое меню" FontSize="{DynamicResource FontSize20}" FontWeight="SemiBold" />
+                            <TextBlock Text="Отметьте избранные секторы: они всегда будут первыми, на одном месте. Переключатель скрывает сектор."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,13,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Tile}"
+                                Background="{DynamicResource SoftBrush}"
+                                Padding="3,2"
+                                HorizontalAlignment="Left">
+                            <ListBox Style="{StaticResource SoftPillList}"
+                                     ItemsSource="{Binding WheelTabs}"
+                                     SelectionChanged="WheelTabs_SelectionChanged"
+                                     SelectedItem="{Binding SelectedWheelTab, Mode=TwoWay}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Display}" FontSize="{DynamicResource FontSize12_5}" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                        <Button Grid.Column="1"
+                                Content="Сбросить колёса"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,6"
+                                ToolTip="Вернуть избранные и скрытые секторы колёс по умолчанию"
+                                Command="{Binding ResetWheelCommand}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource SectionCard}" Padding="16,14" Margin="0,0,0,16">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                    <Border Style="{StaticResource SectionIconBadge}">
+                                        <TextBlock Text="&#xE8A1;" Style="{StaticResource SectionGlyph}" />
+                                    </Border>
+                                    <TextBlock Text="Горячие клавиши"
+                                               FontSize="{DynamicResource FontSize15}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Content="Сбросить клавиши"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="12,5"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding ResetHotkeysCommand}" />
+                            </Grid>
+                            <TextBlock Text="Клавиша открывает колесо, если нажать её во время перетаскивания файла. Можно назначить буквы, цифры, F1–F24 или оставить Shift/Ctrl/Alt."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text="Совет: если назначить колёсам F-клавиши или буквы, Alt+Tab будет работать как обычно."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,10" />
+
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Колесо конвертации" VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource TileBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource ControlRadius}"
+                                        Padding="10,5"
+                                        MinWidth="64"
+                                        Margin="10,0,10,0">
+                                    <TextBlock Text="{Binding ConvertKeyLabel}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" />
+                                </Border>
+                                <Button Grid.Column="2"
+                                        Content="Изменить"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="12,5"
+                                        Command="{Binding EditConvertKeyCommand}" />
+                            </Grid>
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Колесо инструментов" VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource TileBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource ControlRadius}"
+                                        Padding="10,5"
+                                        MinWidth="64"
+                                        Margin="10,0,10,0">
+                                    <TextBlock Text="{Binding ToolsKeyLabel}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" />
+                                </Border>
+                                <Button Grid.Column="2"
+                                        Content="Изменить"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="12,5"
+                                        Command="{Binding EditToolsKeyCommand}" />
+                            </Grid>
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Колесо действий" VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource TileBrush}"
+                                        BorderBrush="{DynamicResource LineBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource ControlRadius}"
+                                        Padding="10,5"
+                                        MinWidth="64"
+                                        Margin="10,0,10,0">
+                                    <TextBlock Text="{Binding ActionsKeyLabel}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" />
+                                </Border>
+                                <Button Grid.Column="2"
+                                        Content="Изменить"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="12,5"
+                                        Command="{Binding EditActionsKeyCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Width="210" Margin="0,0,16,16">
+                            <TextBlock Text="1. Тип файла"
+                                       Style="{StaticResource Caption}"
+                                       Margin="4,0,0,9" />
+                            <ListBox ItemsSource="{Binding Groups}"
+                                     SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ItemContainerStyle="{StaticResource GroupItem}" />
+                        </StackPanel>
+
+                        <StackPanel Width="352" Margin="0,0,16,16">
+                            <TextBlock Text="2. Предпросмотр колеса"
+                                       Style="{StaticResource Caption}"
+                                       Margin="4,0,0,9" />
+                            <Border Style="{StaticResource SpacedCard}"
+                                    Padding="12"
+                                    HorizontalAlignment="Left"
+                                    MaxWidth="390">
+                                <controls:ConverterWheelView Height="316"
+                                                             Width="316"
+                                                             ItemsSource="{Binding PreviewSectors}"
+                                                             CenterTitle="{Binding PreviewTitle}"
+                                                             CenterSubtitle="{Binding PreviewCount}" />
+                            </Border>
+                            <TextBlock Text="Зажмите ЛКМ на файле в Проводнике и нажмите настроенную горячую клавишу. Отпустите кнопку над нужным сектором."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="4,9,4,0" />
+                        </StackPanel>
+
+                        <StackPanel Width="420" Margin="0,0,16,16">
+                            <TextBlock Text="3. Секторы"
+                                       Style="{StaticResource Caption}"
+                                       Margin="4,0,0,9" />
+                            <Border Style="{StaticResource SpacedCard}" Padding="4,2">
+                                <ItemsControl ItemsSource="{Binding Sectors}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource SectorRow}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Glyph}"
+                                                               FontFamily="{StaticResource GlyphFont}"
+                                                               FontSize="{DynamicResource FontSize15}"
+                                                               Foreground="{DynamicResource TextBrush}"
+                                                               Width="26"
+                                                               VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1"
+                                                                VerticalAlignment="Center"
+                                                                Margin="2,0,8,0">
+                                                        <TextBlock Text="{Binding Label}"
+                                                                   FontSize="{DynamicResource FontSize13_5}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Subtitle}"
+                                                                   Style="{StaticResource Caption}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2"
+                                                            Style="{StaticResource LinkButton}"
+                                                            Width="28"
+                                                            Height="28"
+                                                            Padding="0"
+                                                            ToolTip="Избранное — всегда первым"
+                                                            Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock FontSize="{DynamicResource FontSize16}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="☆" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                                                            <Setter Property="Text" Value="★" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Button>
+                                                    <Button Grid.Column="3"
+                                                            Style="{StaticResource ConverterSwitchButton}"
+                                                            Command="{Binding DataContext.ToggleVisibleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            AutomationProperties.Name="Скрыть или показать сектор"
+                                                            ToolTip="Скрыть или показать сектор" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Width="360" Margin="0,0,0,16">
+                            <TextBlock Text="Подсказка"
+                                       Style="{StaticResource Caption}"
+                                       Margin="4,0,0,9" />
+                            <Border Style="{StaticResource SectionCard}" Padding="15,13">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Style="{StaticResource SectionIconBadge}" Width="26" Height="26" CornerRadius="8" Margin="0,0,9,0">
+                                            <TextBlock Text="&#xE9CE;" Style="{StaticResource SectionGlyph}" FontSize="{DynamicResource FontSize12}" />
+                                        </Border>
+                                        <TextBlock Text="Как пользоваться"
+                                                   FontSize="{DynamicResource FontSize13_5}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="22" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="8" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="1" FontSize="{DynamicResource FontSize10}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentDarkBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="Зажмите файл в Проводнике и удерживайте левую кнопку мыши."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,0,0" />
+
+                                        <Border Grid.Row="2" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="2" FontSize="{DynamicResource FontSize10}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentDarkBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Нажмите горячую клавишу колеса — поверх Проводника появится круглое меню."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,0,0" />
+
+                                        <Border Grid.Row="4" Width="20" Height="20" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+                                            <TextBlock Text="3" FontSize="{DynamicResource FontSize10}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource AccentDarkBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="Наведите курсор на нужный сектор и отпустите кнопку мыши."
+                                                   Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,0,0" />
+                                    </Grid>
+
+                                    <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,12,0,10" />
+
+                                    <TextBlock Text="★ — избранный сектор всегда остаётся первым. Переключатель справа скрывает сектор из меню."
+                                               Style="{StaticResource Caption}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+
+                <!-- ==================== шаблоны ==================== -->
+                <StackPanel x:Name="TemplatesPage" Visibility="{Binding IsTemplatesPage, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <TextBlock Text="&#xE8A5;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Шаблоны" FontSize="{DynamicResource FontSize20}" FontWeight="SemiBold" />
+                            <TextBlock Text="Свои секторы с фиксированными настройками, например «JPG 70 % макс. 1920 px» или «MP4 720p». Они появятся в меню."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Button Style="{StaticResource AccentButton}"
+                            Padding="14,7"
+                            HorizontalAlignment="Left"
+                            Margin="43,14,0,6"
+                            Command="{Binding AddPresetCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,6,0" />
+                            <TextBlock Text="Новый шаблон" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <TextBlock Text="Быстрый старт"
+                               Style="{StaticResource SectionTitle}"
+                               Margin="0,16,0,8" />
+                    <ItemsControl ItemsSource="{Binding QuickPresets}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource PresetCard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Glyph}"
+                                                   FontFamily="{StaticResource GlyphFont}"
+                                                   FontSize="{DynamicResource FontSize18}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,14,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSize13_5}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2"
+                                                Content="+ Добавить"
+                                                Style="{StaticResource GhostButton}"
+                                                Padding="10,5"
+                                                Command="{Binding DataContext.AddQuickPresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Visibility="{Binding HasCustomPresets, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Ваши шаблоны"
+                                   Style="{StaticResource SectionTitle}"
+                                   Margin="0,18,0,8" />
+                        <ItemsControl ItemsSource="{Binding CustomPresets}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource PresetCard}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}"
+                                                       FontFamily="{StaticResource GlyphFont}"
+                                                       FontSize="{DynamicResource FontSize18}"
+                                                       Foreground="{DynamicResource MutedBrush}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="0,0,14,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSize13_5}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Изменить"
+                                                        Style="{StaticResource GhostButton}"
+                                                        Padding="10,5"
+                                                        Command="{Binding DataContext.EditPresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="Удалить"
+                                                        Style="{StaticResource LinkButton}"
+                                                        Padding="9,5"
+                                                        Margin="6,0,0,0"
+                                                        Command="{Binding DataContext.DeletePresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- ==================== качество ==================== -->
+                <StackPanel x:Name="QualityPage" Visibility="{Binding IsQualityPage, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <TextBlock Text="&#xE930;" Style="{StaticResource SectionGlyph}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Качество" FontSize="{DynamicResource FontSize20}" FontWeight="SemiBold" />
+                            <TextBlock Text="Баланс между качеством и размером файла."
+                                       Style="{StaticResource Caption}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="Изображения" Style="{StaticResource SectionTitle}" Margin="0,16,0,8" />
+                    <Border Style="{StaticResource SpacedCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="JPG, WebP и AVIF" FontSize="{DynamicResource FontSize13_5}" />
+                                <TextBlock Text="Качество конвертации изображений" Style="{StaticResource Caption}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Slider Width="200"
+                                        Minimum="50"
+                                        Maximum="100"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        Value="{Binding JpegQuality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                                <TextBlock Text="{Binding JpegQuality, StringFormat={}{0} %}"
+                                           Width="48"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource SpacedCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Сжать" FontSize="{DynamicResource FontSize13_5}" />
+                                <TextBlock Text="Качество инструмента «Сжать»" Style="{StaticResource Caption}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Slider Width="200"
+                                        Minimum="30"
+                                        Maximum="95"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        Value="{Binding CompressQuality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                                <TextBlock Text="{Binding CompressQuality, StringFormat={}{0} %}"
+                                           Width="48"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="PDF" Style="{StaticResource SectionTitle}" Margin="0,16,0,8" />
+                    <Border Style="{StaticResource SpacedCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="PDF в изображения" FontSize="{DynamicResource FontSize13_5}" />
+                                <TextBlock Text="Разрешение в DPI" Style="{StaticResource Caption}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Slider Width="200"
+                                        Minimum="72"
+                                        Maximum="600"
+                                        IsSnapToTickEnabled="True"
+                                        TickFrequency="1"
+                                        Value="{Binding PdfDpi, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=300}" />
+                                <TextBlock Text="{Binding PdfDpi, StringFormat={}{0} DPI}"
+                                           Width="58"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- ==================== доп. программы ==================== -->
+                <StackPanel x:Name="ToolsPage" Visibility="{Binding IsToolsPage, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <controls:PlayerIcon Kind="Settings" Width="16" Height="16"
+                                                 Stroke="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Доп. программы" FontSize="{DynamicResource FontSize20}" FontWeight="SemiBold" />
+                            <TextBlock Text="Программы для обработки аудио, видео и документов."
+                                       Style="{StaticResource Caption}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="Встроено" Style="{StaticResource SectionTitle}" Margin="0,16,0,8" />
+                    <Border Style="{StaticResource Tile}" Background="{DynamicResource SoftBrush}" Padding="13,11">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE946;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize13}"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       VerticalAlignment="Top"
+                                       Margin="0,2,10,0" />
+                            <TextBlock Grid.Column="1"
+                                       Text="Изображения, PDF, таблицы, субтитры и архивы работают без сторонних программ. FFmpeg также нужен для WebP/AVIF, HEIC/RAW → JPG и видео; для документов — Pandoc; для части операций Office — LibreOffice; для PDF-инструментов — QPDF."
+                                       Style="{StaticResource Caption}"
+                                       TextWrapping="Wrap"
+                                       LineHeight="18" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Margin="0,16,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Вспомогательные программы"
+                                   Style="{StaticResource SectionTitle}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
+                        <Button Grid.Column="1"
+                                Content="Проверить снова"
+                                Style="{StaticResource GhostButton}"
+                                Padding="12,6"
+                                HorizontalAlignment="Right"
+                                Command="{Binding RefreshToolsCommand}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Tools}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource SpacedCard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Glyph}"
+                                                   FontFamily="{StaticResource GlyphFont}"
+                                                   FontSize="{DynamicResource FontSize18}"
+                                                   Foreground="{DynamicResource MutedBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,14,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSize13_5}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                            <TextBlock Text="{Binding Description}"
+                                                       Style="{StaticResource Caption}"
+                                                       TextWrapping="Wrap"
+                                                       ToolTip="{Binding Description}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Status}"
+                                                       FontSize="{DynamicResource FontSize11_5}"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       MaxWidth="220"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Status}"
+                                                       Margin="0,0,10,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource BaseText}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsInstalled}" Value="True">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <Button Content="{Binding ActionText}"
+                                                    Style="{StaticResource AccentButton}"
+                                                    Padding="12,6"
+                                                    Visibility="{Binding ShowInstallButton, Converter={StaticResource BoolToVis}}"
+                                                    IsEnabled="{Binding IsInstallEnabled}"
+                                                    Command="{Binding DataContext.InstallToolCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- ==================== результаты ==================== -->
+                <StackPanel x:Name="ResultsPage" Visibility="{Binding IsResultsPage, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconBadge}">
+                            <controls:PlayerIcon Kind="Folder" Width="16" Height="16"
+                                                 Stroke="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Результаты" FontSize="{DynamicResource FontSize20}" FontWeight="SemiBold" />
+                            <TextBlock Text="Куда сохранять готовые файлы."
+                                       Style="{StaticResource Caption}"
+                                       Margin="0,3,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Style="{StaticResource SpacedCard}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Сохранять результаты" FontSize="{DynamicResource FontSize13_5}" FontWeight="SemiBold" />
+                            <TextBlock Text="При конвертации и сжатии исходный файл не изменяется. Действие «Переместить» переносит его в выбранную папку." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="Рядом с исходником"
+                                        Command="{Binding SetNextToSourceCommand}"
+                                        Padding="12,6">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsNextToSource}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="В папку"
+                                        Command="{Binding SetToFolderCommand}"
+                                        Padding="12,6"
+                                        Margin="6,0,0,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsToFolder}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding IsToFolder, Converter={StaticResource BoolToVis}}"
+                                        Margin="0,10,0,0">
+                                <TextBlock Text="{Binding OutputDirectory}"
+                                           Style="{StaticResource Caption}"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxWidth="620"
+                                           ToolTip="{Binding OutputDirectory}"
+                                           Margin="0,0,0,6" />
+                                <Button Content="Выбрать папку…"
+                                        Style="{StaticResource GhostButton}"
+                                        Padding="10,5"
+                                        HorizontalAlignment="Left"
+                                        Command="{Binding PickOutputFolderCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SpacedCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Показать в папке по завершении" FontSize="{DynamicResource FontSize13_5}" />
+                                <TextBlock Text="Открывать проводник с готовым файлом." Style="{StaticResource Caption}" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1"
+                                      Style="{StaticResource ConverterSwitch}"
+                                      IsChecked="{Binding RevealResult, Mode=TwoWay}"
+                                      AutomationProperties.Name="Показывать в папке по завершении"
+                                      VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+
+
+
+
+

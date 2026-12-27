@@ -1,0 +1,489 @@
+﻿<UserControl x:Class="Zoc.App.Views.HostsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:Zoc.App.Services"
+             FontFamily="{DynamicResource AppFont}">
+
+    <UserControl.Resources>
+
+        <Style x:Key="HostHeaderText" TargetType="TextBlock" BasedOn="{StaticResource Micro}">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <Style x:Key="HostRowItem" TargetType="ListBoxItem" BasedOn="{StaticResource CleanListItem}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Height" Value="36" />
+        </Style>
+
+        <Style x:Key="HostActionButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+        <StackPanel Margin="0,2,0,24">
+
+            <!-- ======================= Hero ======================= -->
+            <Border Style="{StaticResource HeroCard}">
+                <Grid>
+                    <StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Style="{StaticResource HeroIconBadge}">
+                                <TextBlock Text="&#xE774;" Style="{StaticResource HeroGlyph}" />
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="0">
+                                <TextBlock Text="Сервисы и сайты"
+                                           Style="{StaticResource HeroTitle}"
+                                           ToolTip="Готовые сервисы, адреса которых ZOC может добавить в управляемый блок hosts." />
+                                <TextBlock Text="Управляемый блок hosts: актуальные IP через DNS-over-HTTPS, быстрый выбор сервисов и безопасный редактор."
+                                           Style="{StaticResource HeroSubtitle}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                                <Button Content="{Binding HiddenText}"
+                                        Style="{StaticResource LinkButton}"
+                                        Command="{Binding RestoreHiddenCommand}"
+                                        VerticalAlignment="Center"
+                                        Margin="0,0,6,0"
+                                        Visibility="{Binding HasHidden, Converter={StaticResource BoolToVis}}" />
+                                <Button Style="{StaticResource IconSquareButton}"
+                                        Command="{Binding RefreshCommand}"
+                                        AutomationProperties.Name="Обновить список и файл hosts"
+                                        ToolTip="Обновить список и файл hosts">
+                                    <TextBlock Text="&#xE72C;"
+                                               FontFamily="{StaticResource GlyphFont}"
+                                               FontSize="{DynamicResource FontSize14}"
+                                               Foreground="{DynamicResource MutedBrush}" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <WrapPanel Margin="0,13,0,0">
+                            <Border Style="{StaticResource MetaChip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7"
+                                             Fill="{DynamicResource SuccessBrush}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,7,0" />
+                                    <TextBlock FontSize="{DynamicResource FontSize11_5}" FontWeight="SemiBold" VerticalAlignment="Center">
+                                        <Run Text="Добавлено: " />
+                                        <Run Text="{Binding AddedCount, Mode=OneWay}" />
+                                        <Run Text=" из " />
+                                        <Run Text="{Binding TotalCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource MetaChip}">
+                                <TextBlock FontSize="{DynamicResource FontSize11_5}" FontWeight="SemiBold" VerticalAlignment="Center">
+                                    <Run Text="Выбрано: " />
+                                    <Run Text="{Binding SelectedCount, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource MetaChip}">
+                                <TextBlock Text="{Binding BlockStateText}"
+                                           FontSize="{DynamicResource FontSize11_5}"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </WrapPanel>
+
+                        <Border Background="{DynamicResource SoftBrush}"
+                                BorderBrush="{DynamicResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource TileRadius}"
+                                Padding="12,9"
+                                Margin="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE946;"
+                                           FontFamily="{StaticResource GlyphFont}"
+                                           FontSize="{DynamicResource FontSize13}"
+                                           Foreground="{DynamicResource AccentBrush}"
+                                           VerticalAlignment="Top"
+                                           Margin="0,2,9,0" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding StatusText}"
+                                           FontSize="{DynamicResource FontSize12}"
+                                           Foreground="{DynamicResource TextBrush}"
+                                           TextWrapping="Wrap" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ======================= Выбор сервисов ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                                <TextBlock Text="&#xE8FD;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Выбор сервисов"
+                                           Style="{StaticResource SectionTitle}"
+                                           ToolTip="Отметьте сервисы и добавьте их адреса в управляемый блок hosts." />
+                                <TextBlock Text="Отметьте сервисы и нажмите «Добавить выбранный» — ZOC запросит актуальные IP через DNS-over-HTTPS."
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Column="1" Width="300" Height="34" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <TextBox x:Name="HostsSearch"
+                                     AutomationProperties.Name="Поиск сервиса"
+                                     Style="{StaticResource InputBox}"
+                                     Padding="31,3,8,3"
+                                     Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="&#xE721;"
+                                       FontFamily="{StaticResource GlyphFont}"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       Foreground="{DynamicResource MutedBrush}"
+                                       Margin="11,0,0,0"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Left"
+                                       IsHitTestVisible="False" />
+                            <TextBlock Text="Поиск сервиса"
+                                       Margin="32,0,8,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       FontSize="{DynamicResource FontSize12}"
+                                       Foreground="{DynamicResource MutedBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=HostsSearch}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Таблица -->
+                    <Border Background="{DynamicResource TileBrush}"
+                            BorderBrush="{DynamicResource LineBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource TileRadius}"
+                            ClipToBounds="True"
+                            Margin="0,14,0,0">
+                        <StackPanel>
+                            <!-- Шапка таблицы -->
+                            <Border Background="{DynamicResource SoftBrush}"
+                                    BorderBrush="{DynamicResource LineBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="12,9">
+                                <Grid Margin="0,0,18,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="88" />
+                                        <ColumnDefinition Width="60" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="92" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="1" Text="СЕРВИС" Tag="Name" MouseLeftButtonUp="Sort_Click" Style="{StaticResource HostHeaderText}" />
+                                    <TextBlock Grid.Column="2" Text="В HOSTS" Tag="StatusValue" MouseLeftButtonUp="Sort_Click" Style="{StaticResource HostHeaderText}" />
+                                    <TextBlock Grid.Column="3" Text="ДОМЕНОВ" Tag="DomainsNumber" MouseLeftButtonUp="Sort_Click" Style="{StaticResource HostHeaderText}" />
+                                    <TextBlock Grid.Column="4" Text="ОПИСАНИЕ" Tag="Note" MouseLeftButtonUp="Sort_Click" Style="{StaticResource HostHeaderText}" />
+                                    <TextBlock Grid.Column="5" Text="ДЕЙСТВИЯ" Style="{StaticResource HostHeaderText}" Cursor="Arrow" />
+                                </Grid>
+                            </Border>
+
+                            <Grid>
+                                <ListBox x:Name="HostsList"
+                                         ItemsSource="{Binding RowsView}"
+                                         SelectedItem="{Binding SelectedRow, Mode=TwoWay}"
+                                         IsSynchronizedWithCurrentItem="False"
+                                         Height="360"
+                                         Style="{StaticResource CleanListBox}"
+                                         ItemContainerStyle="{StaticResource HostRowItem}"
+                                         VirtualizingPanel.ScrollUnit="Item"
+                                         ScrollViewer.CanContentScroll="True"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Background="Transparent" MouseRightButtonUp="Row_RightButtonUp">
+                                                <Grid.ContextMenu>
+                                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                                        <MenuItem Header="Редактировать" Click="EditHostRow_Click" />
+                                                        <MenuItem Header="Обновить" Click="UpdateHostRow_Click" />
+                                                        <MenuItem Header="Удалить" Click="DeleteHostRow_Click" />
+                                                    </ContextMenu>
+                                                </Grid.ContextMenu>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="34" />
+                                                    <ColumnDefinition Width="150" />
+                                                    <ColumnDefinition Width="88" />
+                                                    <ColumnDefinition Width="60" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="92" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <CheckBox Style="{StaticResource RowCheck}"
+                                                          IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                                                          VerticalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Name}"
+                                                           FontSize="{DynamicResource FontSize12_5}"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Name}" />
+
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding StatusText}"
+                                                           Foreground="{Binding StatusBrush}"
+                                                           FontSize="{DynamicResource FontSize11}"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding DomainsCount}"
+                                                           FontSize="{DynamicResource FontSize12_5}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextBrush}"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Center" />
+
+                                                <TextBlock Grid.Column="4"
+                                                           Text="{Binding Note}"
+                                                           FontSize="{DynamicResource FontSize11_5}"
+                                                           Foreground="{DynamicResource MutedBrush}"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding Note}"
+                                                           Margin="0,0,10,0" />
+
+                                                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource HostActionButton}"
+                                                            Tag="edit"
+                                                            Click="RowAction_Click"
+                                                            AutomationProperties.Name="Редактировать сервис"
+                                                            ToolTip="Редактировать сервис"
+                                                            Margin="0,0,2,0">
+                                                        <TextBlock Text="&#xE70F;"
+                                                                   FontFamily="{StaticResource GlyphFont}"
+                                                                   FontSize="{DynamicResource FontSize12}"
+                                                                   Foreground="{DynamicResource MutedBrush}" />
+                                                    </Button>
+                                                    <Button Style="{StaticResource HostActionButton}"
+                                                            Tag="update"
+                                                            Click="RowAction_Click"
+                                                            AutomationProperties.Name="Обновить IP-адреса сервиса"
+                                                            ToolTip="Обновить IP-адреса сервиса"
+                                                            Margin="0,0,2,0">
+                                                        <TextBlock Text="&#xE72C;"
+                                                                   FontFamily="{StaticResource GlyphFont}"
+                                                                   FontSize="{DynamicResource FontSize12}"
+                                                                   Foreground="{DynamicResource MutedBrush}" />
+                                                    </Button>
+                                                    <Button Style="{StaticResource HostActionButton}"
+                                                            Tag="delete"
+                                                            Click="RowAction_Click"
+                                                            AutomationProperties.Name="Удалить сервис из списка"
+                                                            ToolTip="Удалить сервис из списка">
+                                                        <TextBlock Text="&#xE74D;"
+                                                                   FontFamily="{StaticResource GlyphFont}"
+                                                                   FontSize="{DynamicResource FontSize12}"
+                                                                   Foreground="{DynamicResource DangerBrush}" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <TextBlock Text="Ничего не найдено. Измените поисковый запрос."
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasItems, ElementName=HostsList}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Итоги выбора -->
+                    <Grid Margin="0,11,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center">
+                            <Run Text="Выбрано: " />
+                            <Run Text="{Binding SelectedCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                            <Run Text="  ·  правый клик по строке — редактировать, обновить или удалить" />
+                        </TextBlock>
+                    </Grid>
+
+                    <WrapPanel Margin="0,9,0,0">
+                        <Button Content="Добавить выбранные"
+                                Style="{StaticResource AccentButton}"
+                                Command="{Binding AddSelectedCommand}"
+                                IsEnabled="{Binding CanAddSelected}"
+                                Padding="16,8"
+                                Margin="0,0,8,6" />
+                        <Button Content="Добавить все"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding AddAllCommand}"
+                                Padding="15,8"
+                                Margin="0,0,8,6" />
+                        <Button Content="Удалить выбранные"
+                                Style="{StaticResource DangerButton}"
+                                Command="{Binding RemoveSelectedCommand}"
+                                IsEnabled="{Binding CanRemoveSelected}"
+                                Padding="15,8"
+                                Margin="0,0,8,6" />
+                        <Button Content="Удалить все"
+                                Style="{StaticResource DangerButton}"
+                                Command="{Binding RemoveAllCommand}"
+                                IsEnabled="{Binding CanRemoveAll}"
+                                Padding="15,8"
+                                Margin="0,0,8,6" />
+                        <Button Content="Отмена"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding CancelCommand}"
+                                Padding="15,8"
+                                Margin="0,0,0,6"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- ======================= Редактор hosts ======================= -->
+            <Border Style="{StaticResource SectionCard}" Margin="0,10,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource SectionIconBadge}" VerticalAlignment="Top" Margin="0,1,11,0">
+                                <TextBlock Text="&#xE8E5;" Style="{StaticResource SectionGlyph}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Редактор файла hosts"
+                                           ToolTip="Просмотр и ручное редактирование файла hosts. Перед изменениями ZOC делает резервную копию."
+                                           Style="{StaticResource SectionTitle}" />
+                                <TextBlock Text="Ручное редактирование системного файла hosts с резервной копией перед записью."
+                                           Style="{StaticResource Caption}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Grid.Column="1"
+                                Content="{Binding EditorToggleText}"
+                                Style="{StaticResource GhostButton}"
+                                Command="{Binding ToggleEditorCommand}"
+                                Padding="14,7"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0" />
+                    </Grid>
+
+                    <StackPanel Visibility="{Binding IsEditorVisible, Converter={StaticResource BoolToVis}}"
+                                Margin="0,12,0,0">
+                        <TextBlock Text="Правки сохраняются в C:\Windows\System32\drivers\etc\hosts. Перед записью создаётся резервная копия."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap" />
+
+                        <TextBox Style="{StaticResource EditorBox}"
+                                 Height="250"
+                                 Margin="0,10,0,0"
+                                 svc:TextBoxWheelScroll.LinesPerNotch="5"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 TextWrapping="NoWrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 Background="{DynamicResource InputBgBrush}"
+                                 Foreground="{DynamicResource TextBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 BorderThickness="1"
+                                 Padding="11"
+                                 FontFamily="{DynamicResource AppFont}"
+                                 FontSize="{DynamicResource FontSize12}"
+                                 Text="{Binding EditorText, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <WrapPanel Margin="0,11,0,0">
+                            <Button Content="Сохранить" Style="{StaticResource AccentButton}"
+                                    Command="{Binding SaveEditorCommand}"
+                                    Padding="16,8"
+                                    Margin="0,0,8,6" />
+                            <Button Content="Резервная копия" Style="{StaticResource GhostButton}"
+                                    Command="{Binding BackupCommand}"
+                                    Padding="14,8"
+                                    Margin="0,0,8,6" />
+                            <Button Content="Открыть в Блокноте" Style="{StaticResource GhostButton}"
+                                    Command="{Binding OpenNotepadCommand}"
+                                    Padding="14,8"
+                                    Margin="0,0,8,6" />
+                            <Button Content="Обновить из файла" Style="{StaticResource LinkButton}"
+                                    Command="{Binding RefreshCommand}"
+                                    Padding="8,8"
+                                    Margin="0,0,8,6" />
+                            <TextBlock Text="Есть несохранённые изменения"
+                                       Foreground="{DynamicResource WarningBrush}"
+                                       FontSize="{DynamicResource FontSize11}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,0,6"
+                                       Visibility="{Binding EditorDirty, Converter={StaticResource BoolToVis}}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
