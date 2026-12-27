@@ -87,6 +87,8 @@ Desktop Runtime на машине пользователя не требуетс
 - [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) — Telegram WebSocket-прокси (MIT).
 - Cloudflare WARP.
 - YouTube и Rutube — воспроизведение видео через официальный embed.
+- [krllmrzv/Sweetch]https://github.com/krllmrzv/Sweetch - конвертер файлов.
+
 
 ## Лицензия
 
