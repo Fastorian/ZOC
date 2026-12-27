@@ -2,10 +2,24 @@
 
 ZOC — приложение для Windows, которое объединяет управление интернет-доступом
 (zapret, WARP, Telegram-прокси) и полноценный музыкальный плеер.
-<img width="1919" height="1034" alt="image" src="https://github.com/user-attachments/assets/d084a64f-2983-43c8-b790-629327c857f9" />
-<img width="1919" height="1030" alt="image" src="https://github.com/user-attachments/assets/9e648174-1121-46f2-b4a4-3b65b2b348ae" />
-<img width="1919" height="1029" alt="image" src="https://github.com/user-attachments/assets/186362dd-a5ac-4914-97c8-1a167253b1ed" />
-<img width="1919" height="1034" alt="image" src="https://github.com/user-attachments/assets/1ef8d1c1-1867-41c7-ba5e-da4a37f3597a" />
+<table>
+  <tr>
+    <td width="50%">
+      <img src="https://github.com/user-attachments/assets/d084a64f-2983-43c8-b790-629327c857f9" alt="Главный экран" width="100%">
+    </td>
+    <td width="50%">
+      <img src="https://github.com/user-attachments/assets/9e648174-1121-46f2-b4a4-3b65b2b348ae" alt="Музыка" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="https://github.com/user-attachments/assets/186362dd-a5ac-4914-97c8-1a167253b1ed" alt="Плеер" width="100%">
+    </td>
+    <td width="50%">
+      <img src="https://github.com/user-attachments/assets/1ef8d1c1-1867-41c7-ba5e-da4a37f3597a" alt="Настройки" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Возможности
 
